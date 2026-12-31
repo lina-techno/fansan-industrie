@@ -1,0 +1,220 @@
+{% extends "panel/base.html" %}
+{% block title %}Catégories & Familles — Direction FAN SAN{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+  <div>
+    <p class="kicker">ORGANISATION DU CATALOGUE</p>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:4px">Catégories &amp; Familles ({{ categories.count }})</h1>
+    <p class="muted" style="margin:0;font-size:0.94rem">
+      Gérez les grandes familles de produits (Ventilation industrielle, Désenfumage, Matériel électrique Makel, etc.).
+    </p>
+  </div>
+  <a href="{% url 'panel_product_create' %}" class="btn accent">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    <span>Nouveau Produit</span>
+  </a>
+</div>
+
+<!-- 1. Formulaire d'ajout de catégorie -->
+<div class="panel-card panel-card-accent" style="margin-bottom:28px">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+    <div style="width:36px;height:36px;border-radius:8px;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+    </div>
+    <div>
+      <h2 style="font-size:1.2rem">Ajouter une Nouvelle Catégorie / Famille</h2>
+      <p class="muted" style="margin:0;font-size:0.84rem">La catégorie sera immédiatement disponible dans le menu catalogue du site public.</p>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="stack" style="gap:16px">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create">
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px">
+      <div class="field">
+        <label>Nom de la catégorie *</label>
+        <input type="text" name="name" required placeholder="Ex : Ventilation industrielle & extraction">
+      </div>
+      <div class="field">
+        <label>Description courte (sous-titre)</label>
+        <input type="text" name="short_description" maxlength="240" placeholder="Affichée sous le titre de la catégorie sur le site">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Description détaillée (optionnelle)</label>
+      <textarea name="description" rows="2" placeholder="Présentation complète de la gamme de produits..."></textarea>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;background:var(--paper);padding:16px;border-radius:8px;border:1px solid var(--line)">
+      <div class="field">
+        <label>Image de couverture</label>
+        <input type="file" name="image" accept="image/*" style="font-size:0.84rem">
+      </div>
+      <div class="field">
+        <label>Ordre d'affichage</label>
+        <input type="number" name="order" value="{{ categories.count|add:1 }}" min="0">
+      </div>
+      <div class="field">
+        <label>Slug URL (optionnel)</label>
+        <input type="text" name="slug" placeholder="Auto-généré si vide" class="mono">
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer">
+        <input type="checkbox" name="is_active" checked style="width:18px;height:18px;accent-color:var(--orange)">
+        <span>Catégorie active et visible sur le site</span>
+      </label>
+      <button type="submit" class="btn accent">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        <span>Enregistrer la Catégorie</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- 2. Tableau des catégories existantes -->
+<div class="table-wrap">
+  <div style="padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+    <h2 style="font-size:1.15rem">Familles &amp; Catégories Actives</h2>
+    <span class="mono muted" style="font-size:0.8rem">Classées par ordre d'affichage</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:60px">#</th>
+        <th>Catégorie &amp; Slug</th>
+        <th>Description courte</th>
+        <th>Produits</th>
+        <th>Statut</th>
+        <th style="text-align:right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in categories %}
+      <tr>
+        <td class="mono muted" style="font-weight:700">#{{ c.order }}</td>
+        <td>
+          <div style="font-weight:800;font-size:0.98rem;color:var(--ink)">{{ c.name }}</div>
+          <div class="mono muted" style="font-size:0.75rem">/catalogue/{{ c.slug }}/</div>
+        </td>
+        <td class="muted" style="font-size:0.85rem;max-width:300px">{{ c.short_description|default:"—" }}</td>
+        <td>
+          <a href="{% url 'panel_products' %}?category={{ c.slug }}" class="tag orange">
+            {{ c.product_count }} produit(s)
+          </a>
+        </td>
+        <td>
+          {% if c.is_active %}
+            <span class="tag ok">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Active</span>
+            </span>
+          {% else %}
+            <span class="tag danger">Désactivée</span>
+          {% endif %}
+        </td>
+        <td style="text-align:right">
+          <div style="display:inline-flex;gap:6px;align-items:center">
+            <button type="button" class="btn ghost small" onclick="openCatModal('{{ c.id }}', '{{ c.name|escapejs }}', '{{ c.short_description|escapejs }}', '{{ c.description|escapejs }}', '{{ c.order }}', '{{ c.slug|escapejs }}')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>Modifier</span>
+            </button>
+            <form method="post" style="margin:0">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="id" value="{{ c.id }}">
+              <button type="submit" class="btn ghost small">
+                {% if c.is_active %}Masquer{% else %}Activer{% endif %}
+              </button>
+            </form>
+            <form method="post" style="margin:0" onsubmit="return confirm('Supprimer la catégorie « {{ c.name|escapejs }} » ?');">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="{{ c.id }}">
+              <button type="submit" class="btn danger small" title="Supprimer">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" style="padding:32px;text-align:center;color:var(--steel)">Aucune catégorie enregistrée.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal Modification Catégorie -->
+<div id="cat-modal" style="display:none;position:fixed;inset:0;background:rgba(31,34,38,0.68);z-index:999;backdrop-filter:blur(4px);padding:16px;align-items:center;justify-content:center;overflow-y:auto">
+  <div class="panel-card panel-card-accent" style="max-width:580px;width:100%;margin:auto;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--orange)"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        <h3 style="font-size:1.2rem">Modifier la Catégorie</h3>
+      </div>
+      <button type="button" onclick="document.getElementById('cat-modal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer">&times;</button>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="stack" style="gap:14px">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update">
+      <input type="hidden" id="edit-cat-id" name="id" value="">
+
+      <div class="field">
+        <label>Nom de la catégorie *</label>
+        <input type="text" id="edit-cat-name" name="name" required>
+      </div>
+      <div class="field">
+        <label>Description courte</label>
+        <input type="text" id="edit-cat-short" name="short_description" maxlength="240">
+      </div>
+      <div class="field">
+        <label>Description détaillée</label>
+        <textarea id="edit-cat-desc" name="description" rows="3"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:14px">
+        <div class="field">
+          <label>Ordre d'affichage</label>
+          <input type="number" id="edit-cat-order" name="order">
+        </div>
+        <div class="field">
+          <label>Slug URL</label>
+          <input type="text" id="edit-cat-slug" name="slug" class="mono">
+        </div>
+      </div>
+      <div class="field">
+        <label>Remplacer l'image de couverture (optionnel)</label>
+        <input type="file" name="image" accept="image/*" style="font-size:0.84rem">
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid var(--line)">
+        <button type="button" onclick="document.getElementById('cat-modal').style.display='none'" class="btn ghost">Annuler</button>
+        <button type="submit" class="btn accent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Enregistrer</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openCatModal(id, name, shortDesc, desc, order, slug) {
+  document.getElementById('edit-cat-id').value = id;
+  document.getElementById('edit-cat-name').value = name;
+  document.getElementById('edit-cat-short').value = shortDesc;
+  document.getElementById('edit-cat-desc').value = desc;
+  document.getElementById('edit-cat-order').value = order;
+  document.getElementById('edit-cat-slug').value = slug;
+  document.getElementById('cat-modal').style.display = 'flex';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+# robots.txt pour FAN SAN Industrie (https://fansan-industrie.com)
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /backend/
+Disallow: /panel/
+
+# Sitemap XML officiel
+Sitemap: https://fansan-industrie.com/sitemap.xml

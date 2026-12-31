@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Recherche : « {{ query }} » — SARL FAN SAN Industrie{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <nav class="crumbs">
+      <a href="{% url 'core:home' %}">Accueil</a>
+      <span>/</span>
+      <a href="{% url 'catalog:category_list' %}">Catalogue</a>
+      <span>/</span>
+      <span class="current">Recherche</span>
+    </nav>
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1.5rem;margin-bottom:2.5rem">
+      <div>
+        <span class="section-tag">RÉSULTATS DE RECHERCHE</span>
+        <h1>Résultats pour « {{ query }} »</h1>
+        <p class="lede">{{ results.count }} référence{{ results.count|pluralize }} trouvée{{ results.count|pluralize }}</p>
+      </div>
+
+      <form method="get" action="{% url 'catalog:product_search' %}" style="display:flex;gap:8px;max-width:360px;width:100%">
+        <input type="search" name="q" value="{{ query }}" placeholder="Rechercher à nouveau..." style="padding:10px 14px">
+        <button type="submit" class="btn btn-primary btn-small">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+      </form>
+    </div>
+
+    {% if results %}
+    <div class="products-grid">
+      {% for product in results %}
+      <a href="{{ product.get_absolute_url }}" class="product-card">
+        <div class="product-card-media">
+          {% if product.cover_image %}
+            <img src="{{ product.cover_image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async">
+          {% else %}
+            <span class="placeholder">Visuel disponible</span>
+          {% endif %}
+        </div>
+
+        <div class="product-card-body">
+          <span class="product-category-label">{{ product.category.name }}</span>
+          <h3>{{ product.name }}</h3>
+          {% if product.short_description %}
+            <p>{{ product.short_description }}</p>
+          {% else %}
+            <p style="color:var(--steel-light);font-size:0.85rem">Fiche technique en attente</p>
+          {% endif %}
+          <div class="product-specs-preview">
+            {% if product.spec_list %}
+              <span class="mono muted" style="font-size:0.75rem">{{ product.spec_list|length }} caractéristiques</span>
+            {% else %}
+              <span class="mono muted" style="font-size:0.75rem">Gamme officielle</span>
+            {% endif %}
+            <span class="product-card-action">
+              <span>Voir la fiche</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="border:1px dashed var(--line);padding:3.5rem 2rem;text-align:center;color:var(--steel);border-radius:var(--radius-md)">
+      <p style="font-size:1.1rem;margin-bottom:1rem">Aucun produit ne correspond exactement à votre recherche « <strong>{{ query }}</strong> ».</p>
+      <a href="{% url 'catalog:category_list' %}" class="btn btn-outline btn-small">Parcourir toutes les catégories</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

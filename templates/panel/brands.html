@@ -1,0 +1,161 @@
+{% extends "panel/base.html" %}
+{% block title %}Marques Industrielles — Direction FAN SAN{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+  <div>
+    <p class="kicker">MARQUES &amp; LICENCES OFFICIELLES</p>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:4px">Marques Industrielles ({{ brands.count }})</h1>
+    <p class="muted" style="margin:0;font-size:0.94rem">
+      Gérez les marques représentées ou fabriquées par FAN SAN Industrie (ex : Makel).
+    </p>
+  </div>
+  <a href="{% url 'panel_product_create' %}" class="btn accent">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    <span>Nouveau Produit</span>
+  </a>
+</div>
+
+<div class="panel-card panel-card-accent" style="margin-bottom:28px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+    <div style="width:34px;height:34px;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+    </div>
+    <h2 style="font-size:1.2rem;margin:0">Ajouter une Nouvelle Marque</h2>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="stack" style="gap:16px">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px">
+      <div class="field">
+        <label>Nom de la marque *</label>
+        <input type="text" name="name" required placeholder="Ex : Makel / FAN SAN">
+      </div>
+      <div class="field">
+        <label>Logo de la marque (optionnel)</label>
+        <input type="file" name="logo" accept="image/*" style="font-size:0.84rem">
+      </div>
+      <div class="field">
+        <label>Slug URL (optionnel)</label>
+        <input type="text" name="slug" placeholder="Auto-généré si vide" class="mono">
+      </div>
+    </div>
+    <div class="field">
+      <label>Description de la marque</label>
+      <textarea name="description" rows="2" placeholder="Présentation de la marque, normes et partenariat industriel..."></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end">
+      <button type="submit" class="btn accent">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        <span>Ajouter la Marque</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:80px">Logo</th>
+        <th>Marque &amp; Slug</th>
+        <th>Description</th>
+        <th>Produits associés</th>
+        <th style="text-align:right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in brands %}
+      <tr>
+        <td>
+          {% if b.logo %}
+            <img src="{{ b.logo.url }}" alt="{{ b.name }}" style="max-height:42px;max-width:70px;object-fit:contain">
+          {% else %}
+            <span class="tag orange">{{ b.name|slice:":3"|upper }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <div style="font-weight:800;font-size:1rem">{{ b.name }}</div>
+          <div class="mono muted" style="font-size:0.75rem">{{ b.slug }}</div>
+        </td>
+        <td class="muted" style="font-size:0.86rem;max-width:360px">{{ b.description|default:"—" }}</td>
+        <td>
+          <a href="{% url 'panel_products' %}?brand={{ b.slug }}" class="tag orange">{{ b.product_count }} produit(s)</a>
+        </td>
+        <td style="text-align:right">
+          <div style="display:inline-flex;gap:6px">
+            <button type="button" class="btn ghost small" onclick="openBrandModal('{{ b.id }}', '{{ b.name|escapejs }}', '{{ b.description|escapejs }}', '{{ b.slug|escapejs }}')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>Modifier</span>
+            </button>
+            <form method="post" style="margin:0" onsubmit="return confirm('Supprimer la marque « {{ b.name|escapejs }} » ?');">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="{{ b.id }}">
+              <button type="submit" class="btn danger small" title="Supprimer">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" style="padding:32px;text-align:center;color:var(--steel)">Aucune marque enregistrée.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div id="brand-modal" style="display:none;position:fixed;inset:0;background:rgba(31,34,38,0.68);z-index:999;backdrop-filter:blur(4px);padding:16px;align-items:center;justify-content:center;overflow-y:auto">
+  <div class="panel-card panel-card-accent" style="max-width:520px;width:100%;margin:auto;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--orange)"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        <h3 style="font-size:1.2rem;margin:0">Modifier la Marque</h3>
+      </div>
+      <button type="button" onclick="document.getElementById('brand-modal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer">&times;</button>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="stack" style="gap:14px">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update">
+      <input type="hidden" id="edit-brand-id" name="id" value="">
+      <div class="field">
+        <label>Nom de la marque *</label>
+        <input type="text" id="edit-brand-name" name="name" required>
+      </div>
+      <div class="field">
+        <label>Slug URL</label>
+        <input type="text" id="edit-brand-slug" name="slug" class="mono">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea id="edit-brand-desc" name="description" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label>Nouveau Logo (optionnel)</label>
+        <input type="file" name="logo" accept="image/*" style="font-size:0.84rem">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid var(--line)">
+        <button type="button" onclick="document.getElementById('brand-modal').style.display='none'" class="btn ghost">Annuler</button>
+        <button type="submit" class="btn accent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Enregistrer</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openBrandModal(id, name, desc, slug) {
+  document.getElementById('edit-brand-id').value = id;
+  document.getElementById('edit-brand-name').value = name;
+  document.getElementById('edit-brand-desc').value = desc;
+  document.getElementById('edit-brand-slug').value = slug;
+  document.getElementById('brand-modal').style.display = 'flex';
+}
+</script>
+{% endblock %}

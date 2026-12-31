@@ -1,0 +1,144 @@
+{% extends "panel/base.html" %}
+{% block title %}Messages & Demandes de Devis ({{ counts.all }}) — Direction FAN SAN{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:22px">
+  <div>
+    <p class="kicker">BUREAU D'ÉTUDES &amp; SERVICE COMMERCIAL</p>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:4px">Messages &amp; Demandes de Devis</h1>
+    <p class="muted" style="margin:0;font-size:0.94rem">
+      Suivi et traitement des demandes de devis et prises de contact envoyées depuis le site public FAN SAN Industrie.
+    </p>
+  </div>
+  {% if counts.new > 0 %}
+  <form method="post" style="margin:0">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="mark_all_read">
+    <button type="submit" class="btn ghost">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      <span>Tout marquer comme lu ({{ counts.new }})</span>
+    </button>
+  </form>
+  {% endif %}
+</div>
+
+<!-- Grille KPI Messagerie -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;margin-bottom:24px">
+  <div class="kpi-card ink">
+    <span class="mono muted" style="font-size:0.74rem;font-weight:700">TOTAL DEMANDES REÇUES</span>
+    <div style="font-family:var(--font-display);font-size:1.85rem;font-weight:800;margin-top:4px">{{ counts.all }}</div>
+  </div>
+  <div class="kpi-card orange">
+    <span class="mono muted" style="font-size:0.74rem;font-weight:700">NOUVEAUX / NON LUS</span>
+    <div style="font-family:var(--font-display);font-size:1.85rem;font-weight:800;margin-top:4px;color:var(--danger)">{{ counts.new }}</div>
+  </div>
+  <div class="kpi-card emerald">
+    <span class="mono muted" style="font-size:0.74rem;font-weight:700">CONSULTÉS / TRAITÉS</span>
+    <div style="font-family:var(--font-display);font-size:1.85rem;font-weight:800;margin-top:4px;color:var(--emerald)">{{ counts.read }}</div>
+  </div>
+</div>
+
+<!-- Recherche & Onglets de Statut -->
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px">
+  <form method="get" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1;max-width:560px">
+    <input type="text" name="q" value="{{ q }}" placeholder="Rechercher par nom, société, e-mail, téléphone ou sujet..." style="min-width:200px;flex:1">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <button type="submit" class="btn accent">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>Rechercher</span>
+    </button>
+    {% if q %}
+    <a href="{% url 'panel_messages' %}" class="btn ghost">Effacer</a>
+    {% endif %}
+  </form>
+
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <a href="?{% if q %}q={{ q }}&{% endif %}" class="btn small {% if not status %}accent{% else %}ghost{% endif %}">
+      Tous ({{ counts.all }})
+    </a>
+    <a href="?status=new{% if q %}&q={{ q }}{% endif %}" class="btn small {% if status == 'new' %}accent{% else %}ghost{% endif %}">
+      Nouveaux ({{ counts.new }})
+    </a>
+    <a href="?status=read{% if q %}&q={{ q }}{% endif %}" class="btn small {% if status == 'read' %}accent{% else %}ghost{% endif %}">
+      Consultés ({{ counts.read }})
+    </a>
+  </div>
+</div>
+
+<!-- Tableau des Messages -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Expéditeur &amp; Coordonnées</th>
+        <th>Société</th>
+        <th>Objet &amp; Message</th>
+        <th>Statut &amp; Date</th>
+        <th style="text-align:right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for msg in messages_list %}
+      <tr>
+        <td>
+          <div style="font-weight:800;color:var(--ink)">{{ msg.name }}</div>
+          <div style="font-size:0.84rem"><a href="mailto:{{ msg.email }}" style="color:var(--orange);font-weight:600">{{ msg.email }}</a></div>
+          {% if msg.phone %}
+            <div class="mono muted" style="font-size:0.78rem;display:inline-flex;align-items:center;gap:4px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <span>{{ msg.phone }}</span>
+            </div>
+          {% endif %}
+        </td>
+        <td>
+          {% if msg.company %}
+            <span class="tag">{{ msg.company }}</span>
+          {% else %}
+            <span class="muted" style="font-size:0.82rem">Particulier / Non précisé</span>
+          {% endif %}
+        </td>
+        <td>
+          <div style="font-weight:700;color:var(--ink-soft)">{{ msg.subject|default:"Demande de devis / Renseignement technique" }}</div>
+          <div class="muted" style="font-size:0.84rem;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+            {{ msg.message }}
+          </div>
+        </td>
+        <td>
+          <div>
+            {% if not msg.is_read %}
+              <span class="tag danger">Nouveau</span>
+            {% else %}
+              <span class="tag ok">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Consulté</span>
+              </span>
+            {% endif %}
+          </div>
+          <div class="mono muted" style="font-size:0.75rem;margin-top:4px">{{ msg.created_at|date:"d/m/Y H:i" }}</div>
+        </td>
+        <td style="text-align:right">
+          <div style="display:inline-flex;gap:6px;align-items:center">
+            <a href="{% url 'panel_message_detail' msg.pk %}" class="btn accent small">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <span>Consulter</span>
+            </a>
+            <form method="post" action="{% url 'panel_message_delete' msg.pk %}" style="margin:0" onsubmit="return confirm('Supprimer ce message ?');">
+              {% csrf_token %}
+              <button type="submit" class="btn danger small" title="Supprimer">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" style="padding:38px;text-align:center;color:var(--steel)">
+          Aucun message ou demande de devis trouvé.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

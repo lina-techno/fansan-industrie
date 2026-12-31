@@ -1,0 +1,725 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Direction & Administration — FAN SAN Industrie{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/placeholder.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       FAN SAN INDUSTRIE — ATELIER & DIRECTION ADMIN DESIGN SYSTEM
+       Palette : Orange Industriel #F47421, Graphite #1F2226, Papier #FAF9F7, Blanc
+       ========================================================================== */
+    :root {
+      --orange: #F47421;
+      --orange-dark: #C85A10;
+      --orange-soft: rgba(244, 116, 33, 0.10);
+      --orange-border: rgba(244, 116, 33, 0.32);
+      --white: #FFFFFF;
+      --surface: #FFFFFF;
+      --paper: #FAF9F7;
+      --bg: #F5F4F0;
+      --bg-alt: #FAF9F7;
+      --ink: #1F2226;
+      --ink-soft: #2C2F35;
+      --fg: #1F2226;
+      --steel: #5B6067;
+      --steel-light: #8A8F97;
+      --muted: #5B6067;
+      --line: #E3E0DA;
+      --border: #E3E0DA;
+      --line-dark: #3A3D43;
+
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+
+      --font-display: "Archivo", "Arial Narrow", sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", "SFMono-Regular", monospace;
+
+      --shadow-sm: 0 2px 8px rgba(31, 34, 38, 0.04);
+      --shadow: 0 8px 24px rgba(31, 34, 38, 0.06);
+      --shadow-lg: 0 20px 44px rgba(31, 34, 38, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: inherit; text-decoration: none; transition: color 0.15s ease; }
+    img { max-width: 100%; display: block; }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--orange);
+      margin: 0 0 4px 0;
+    }
+    .muted { color: var(--steel); }
+    .mono { font-family: var(--font-mono); }
+
+    /* Icons */
+    .icon {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    /* ---------- Top Industrial Header Bar ---------- */
+    .panel-topbar {
+      background: var(--ink);
+      color: var(--white);
+      border-bottom: 3px solid var(--orange);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+    .panel-topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 0 clamp(1rem, 2.5vw, 2rem);
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .panel-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .panel-brand img {
+      height: 30px;
+      width: auto;
+      filter: brightness(0) invert(1);
+    }
+    .panel-brand-divider {
+      width: 1px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .panel-brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--orange);
+      text-transform: uppercase;
+    }
+    .panel-brand-sub {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.65);
+      display: block;
+    }
+
+    .panel-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.9);
+      transition: all 0.15s ease;
+    }
+    .topbar-pill:hover {
+      background: rgba(244, 116, 33, 0.18);
+      border-color: var(--orange);
+      color: var(--white);
+    }
+    .topbar-user {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      background: rgba(244, 116, 33, 0.15);
+      border: 1px solid rgba(244, 116, 33, 0.4);
+      color: #FDBA74;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+    .status-dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 8px #10B981;
+    }
+
+    /* Mobile Menu Toggle Button */
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--white);
+      cursor: pointer;
+    }
+
+    /* ---------- Main 2-Column Layout (Sidebar + Content) ---------- */
+    .panel-wrap {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px clamp(1rem, 2.5vw, 2rem) 60px;
+      display: flex;
+      align-items: flex-start;
+      gap: 26px;
+      flex: 1;
+    }
+    .panel-sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--orange);
+      border-radius: 10px;
+      padding: 20px;
+      position: sticky;
+      top: 90px;
+      box-shadow: var(--shadow);
+    }
+    .panel-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    @media (max-width: 1024px) {
+      .mobile-menu-btn { display: inline-flex; }
+      .mobile-close-sidebar-btn { display: inline-flex !important; }
+      .panel-wrap { flex-direction: column; gap: 18px; }
+      .panel-sidebar {
+        width: 100%;
+        position: static;
+        display: none;
+      }
+      .panel-sidebar.is-open {
+        display: block;
+        animation: fadeIn 0.2s ease;
+      }
+      .panel-brand-sub { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .panel-topbar-inner {
+        min-height: 60px;
+        height: auto;
+        padding: 8px 14px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .panel-brand-divider, .panel-brand-tag {
+        display: none;
+      }
+      .panel-brand img {
+        height: 26px;
+      }
+      .panel-topbar-actions {
+        gap: 6px;
+      }
+      .topbar-pill {
+        padding: 5px 8px;
+        font-size: 0.76rem;
+      }
+      .panel-wrap {
+        padding: 16px 12px 40px;
+      }
+      .panel-card {
+        padding: 16px;
+      }
+      h1 {
+        font-size: 1.55rem !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .panel-topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .topbar-user {
+        font-size: 0.72rem;
+        padding: 4px 8px;
+      }
+      .topbar-pill span {
+        display: none;
+      }
+      .topbar-pill {
+        padding: 6px 9px;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Sidebar Navigation Links ---------- */
+    .panel-nav-section {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--steel-light);
+      font-weight: 700;
+      margin: 16px 0 8px 0;
+      padding-left: 8px;
+    }
+    .panel-nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .panel-nav-link-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .panel-nav-link svg {
+      flex-shrink: 0;
+      color: var(--steel);
+      transition: color 0.15s ease;
+    }
+    .panel-nav-link:hover {
+      background: var(--paper);
+      color: var(--orange);
+      border-left-color: rgba(244, 116, 33, 0.4);
+    }
+    .panel-nav-link:hover svg { color: var(--orange); }
+    .panel-nav-link.active {
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      border-left-color: var(--orange);
+      font-weight: 700;
+    }
+    .panel-nav-link.active svg { color: var(--orange); }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--paper);
+      color: var(--steel);
+      border: 1px solid var(--line);
+    }
+    .nav-badge.urgent {
+      background: var(--danger);
+      color: var(--white);
+      border-color: var(--danger);
+    }
+    .nav-badge.orange {
+      background: var(--orange);
+      color: var(--white);
+      border-color: var(--orange);
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      line-height: 1.2;
+    }
+    .btn.accent, .btn-primary {
+      background: var(--orange);
+      color: var(--white);
+      border-color: var(--orange);
+      box-shadow: 0 3px 12px rgba(244, 116, 33, 0.25);
+    }
+    .btn.accent:hover, .btn-primary:hover {
+      background: var(--orange-dark);
+      border-color: var(--orange-dark);
+      transform: translateY(-1px);
+    }
+    .btn.dark {
+      background: var(--ink);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+    .btn.dark:hover {
+      background: var(--ink-soft);
+    }
+    .btn.ghost, .btn-outline {
+      background: var(--white);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn.ghost:hover, .btn-outline:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+      background: var(--paper);
+    }
+    .btn.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #FECACA;
+    }
+    .btn.danger:hover {
+      background: var(--danger);
+      color: var(--white);
+    }
+    .btn.small {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    /* ---------- Cards, Surfaces & Tables ---------- */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-card-accent {
+      border-top: 3px solid var(--orange);
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--line);
+      transition: background 0.15s ease;
+    }
+    .kpi-card.orange::before { background: var(--orange); }
+    .kpi-card.emerald::before { background: var(--emerald); }
+    .kpi-card.blue::before { background: var(--blue); }
+    .kpi-card.ink::before { background: var(--ink); }
+    .kpi-card:hover {
+      border-color: var(--orange);
+      transform: translateY(-2px);
+    }
+
+    .kpi-icon-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .kpi-icon-pill.orange { background: var(--orange-soft); color: var(--orange); }
+    .kpi-icon-pill.blue { background: var(--blue-soft); color: var(--blue); }
+    .kpi-icon-pill.emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .kpi-icon-pill.ink { background: rgba(31,34,38,0.08); color: var(--ink); }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    thead tr {
+      background: var(--paper);
+      border-bottom: 2px solid var(--line);
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--steel);
+      padding: 13px 16px;
+      text-align: left;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(250, 249, 247, 0.7); }
+
+    /* ---------- Tags & Status Pills ---------- */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: var(--paper);
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+    }
+    .tag.ok {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+    .tag.orange {
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      border-color: var(--orange-border);
+    }
+    .tag.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #FECACA;
+    }
+    .tag.blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: #BFDBFE;
+    }
+
+    /* ---------- Forms & Inputs ---------- */
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label, label.field > span {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="password"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      padding: 10px 14px;
+      border-radius: 7px;
+      border: 1px solid #C8C4BC;
+      background: var(--white);
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(244, 116, 33, 0.16);
+    }
+
+    /* ---------- Flash Messages ---------- */
+    .flash-list {
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .flash-item {
+      padding: 13px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--emerald-soft);
+      color: #065F46;
+      border: 1px solid var(--emerald-border);
+      border-left: 4px solid var(--emerald);
+      box-shadow: var(--shadow-sm);
+    }
+    .flash-item.error {
+      background: var(--danger-soft);
+      color: #991B1B;
+      border-color: #FECACA;
+      border-left-color: var(--danger);
+    }
+    .flash-item.warning {
+      background: var(--amber-soft);
+      color: #92400E;
+      border-color: #FDE68A;
+      border-left-color: var(--amber);
+    }
+
+    /* ---------- Footer ---------- */
+    .panel-footer {
+      border-top: 1px solid var(--line);
+      background: var(--white);
+      padding: 16px clamp(1rem, 2.5vw, 2rem);
+      font-size: 0.8rem;
+      color: var(--steel);
+      margin-top: auto;
+    }
+    .panel-footer-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Top Industrial Bar -->
+  <header class="panel-topbar">
+    <div class="panel-topbar-inner">
+      <div class="panel-brand">
+        <button type="button" class="mobile-menu-btn" onclick="togglePanelMenu()" aria-label="Afficher le menu de navigation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <a href="{% url 'panel_home' %}" style="display:flex;align-items:center;gap:12px">
+          <img src="{% static 'img/placeholder.svg' %}" alt="FAN SAN Industrie">
+        </a>
+        <div class="panel-brand-divider"></div>
+        <div>
+          <span class="panel-brand-tag">PANEL DIRECTION &bull; FAN SAN INDUSTRIE</span>
+          <span class="panel-brand-sub">Système de Gestion Catalogue, Réseau Partenaires & Devis</span>
+        </div>
+      </div>
+
+      <div class="panel-topbar-actions">
+        <span class="topbar-user" title="Compte Administrateur Actif">
+          <span class="status-dot-live"></span>
+          <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+        </span>
+        <a href="https://backend.fansan-industrie.com/" target="_blank" rel="noopener" class="topbar-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          <span>Backend Monitor</span>
+        </a>
+        <a href="https://fansan-industrie.com/" target="_blank" rel="noopener" class="topbar-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          <span>Site Public</span>
+        </a>
+        <a href="{% url 'panel_logout' %}" class="topbar-pill" style="border-color:rgba(239,68,68,0.4);color:#FCA5A5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Déconnexion</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="panel-wrap">
+    {% include "panel/nav.html" %}
+    <main class="panel-main">
+      {% if messages %}
+      <div class="flash-list">
+        {% for message in messages %}
+        <div class="flash-item {% if 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% endif %}">
+          <span>{{ message }}</span>
+          <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;font-size:1.1rem;cursor:pointer;color:inherit;opacity:0.7">&times;</button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <footer class="panel-footer">
+    <div class="panel-footer-inner">
+      <span>&copy; {% now "Y" %} <strong>SARL FAN SAN Industrie</strong> — Direction & Administration Industrielle (Ventilation &amp; Matériel Électrique Makel)</span>
+      <span class="mono" style="font-size:0.75rem">panel.fansan-industrie.com &bull; Sécurisé par SSL/TLS</span>
+    </div>
+  </footer>
+
+  <script>
+    function togglePanelMenu() {
+      var sidebar = document.querySelector('.panel-sidebar');
+      if (sidebar) {
+        sidebar.classList.toggle('is-open');
+      }
+    }
+  </script>
+</body>
+</html>

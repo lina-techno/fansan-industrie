@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — SARL FAN SAN Industrie{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <nav class="crumbs">
+      <a href="{% url 'core:home' %}">Accueil</a>
+      <span>/</span>
+      <a href="{% url 'catalog:category_list' %}">Catalogue</a>
+      <span>/</span>
+      <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+      <span>/</span>
+      <span class="current">{{ product.name }}</span>
+    </nav>
+
+    <div class="product-detail-layout">
+      <!-- Visuel Principal & Galerie -->
+      <div>
+        <div class="product-detail-visual">
+          {% if product.cover_image %}
+            <img src="{{ product.cover_image.url }}" alt="{{ product.name }}" fetchpriority="high" decoding="async">
+          {% else %}
+            <span class="placeholder">Visuel disponible</span>
+          {% endif %}
+        </div>
+
+        {% if product.gallery_images.all %}
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(90px, 1fr));gap:10px;margin-top:14px">
+          {% for img in product.gallery_images.all %}
+          <div style="aspect-ratio:1/1;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--paper);cursor:pointer">
+            <img src="{{ img.image.url }}" alt="{{ img.caption|default:product.name }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Spécifications & Actions Devis -->
+      <div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          {% if product.brand %}
+            <span class="badge-tag {% if product.brand.slug == 'makel' %}blue{% else %}orange{% endif %}">{{ product.brand.name }}</span>
+          {% else %}
+            <span class="badge-tag orange">FAN SAN INDUSTRIE</span>
+          {% endif %}
+          <span class="badge-tag ink">{{ product.category.name }}</span>
+        </div>
+
+        <h1 style="font-size:clamp(1.8rem, 3.2vw, 2.5rem);margin-bottom:0.4rem">{{ product.name }}</h1>
+
+        {% if product.reference %}
+        <div style="font-size:0.86rem;color:var(--steel);margin-bottom:1.2rem">
+          Référence fabricant : <strong style="color:var(--ink)">{{ product.reference }}</strong>
+        </div>
+        {% endif %}
+
+        {% if product.short_description %}
+        <p class="lede" style="margin-bottom:1.4rem">{{ product.short_description }}</p>
+        {% endif %}
+
+        {% if product.description %}
+        <div style="font-size:0.95rem;line-height:1.7;color:var(--steel);margin-bottom:2rem">
+          {{ product.description|linebreaksbr }}
+        </div>
+        {% elif not product.short_description %}
+        <div style="padding:16px 20px;background:var(--paper);border:1px dashed var(--line);border-radius:var(--radius-sm);font-size:0.88rem;color:var(--steel);margin-bottom:2rem;display:flex;align-items:center;gap:10px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span>Fiche technique et descriptif en cours de renseignement par le bureau d'études. Contactez-nous pour toute documentation spécifique.</span>
+        </div>
+        {% endif %}
+
+        <!-- Caractéristiques Techniques -->
+        {% if product.spec_list %}
+        <div style="background:var(--white);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;margin-bottom:2rem;box-shadow:var(--shadow-sm)">
+          <div style="padding:12px 18px;background:var(--paper);border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:0.78rem;font-weight:700;color:var(--ink);text-transform:uppercase">
+            Spécifications &amp; Données Techniques
+          </div>
+          <table class="specs-table" style="margin:0;border:none">
+            {% for key, value in product.spec_list %}
+            <tr>
+              <td>{{ key }}</td>
+              <td>{{ value }}</td>
+            </tr>
+            {% endfor %}
+          </table>
+        </div>
+        {% endif %}
+
+        <!-- Boutons d'Action & Devis -->
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <a href="{% url 'core:contact' %}?sujet=Devis+{{ product.name|urlencode }}+({{ product.reference|urlencode }})" class="btn btn-primary" style="padding:14px 26px">
+            <span>Demander un Devis pour ce Produit</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+          {% if site_settings.phone %}
+          <a href="tel:{{ site_settings.phone }}" class="btn btn-outline" style="padding:14px 20px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            <span>Assistance Téléphonique</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Produits Associés dans la même Catégorie -->
+{% if related_products %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head-title">
+        <span class="section-tag">COMPLÉMENTS DE GAMME</span>
+        <h2>Autres Équipements dans cette Catégorie</h2>
+      </div>
+    </div>
+
+    <div class="products-grid">
+      {% for p in related_products %}
+      <a href="{{ p.get_absolute_url }}" class="product-card">
+        <div class="product-card-media">
+          {% if p.cover_image %}
+            <img src="{{ p.cover_image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">
+          {% else %}
+            <span class="placeholder">Visuel disponible</span>
+          {% endif %}
+        </div>
+
+        <div class="product-card-body">
+          <h3>{{ p.name }}</h3>
+          <p>{{ p.short_description|default:"Équipement certifié FAN SAN Industrie." }}</p>
+          <div class="product-specs-preview">
+            <span class="mono muted" style="font-size:0.75rem">{{ p.reference|default:"Normalisé" }}</span>
+            <span class="product-card-action">
+              <span>Voir la fiche</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

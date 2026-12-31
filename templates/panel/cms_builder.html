@@ -1,0 +1,689 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio CMS GrapesJS : {{ page.title }} — FAN SAN</title>
+  <link rel="icon" href="{% static 'img/placeholder.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/grapesjs@0.21.13/dist/css/grapes.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: #0F1115;
+      color: #E2E8F0;
+    }
+
+    /* Studio Top Toolbar */
+    .studio-topbar {
+      height: 54px;
+      background: #0F1115;
+      border-bottom: 1px solid #262A34;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      position: relative;
+      z-index: 50;
+    }
+
+    .studio-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .studio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #2D323E;
+      background: #1A1D24;
+      color: #E2E8F0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .studio-btn:hover {
+      background: #252933;
+      border-color: #3E4454;
+      color: #FFFFFF;
+    }
+    .studio-btn.is-active {
+      background: #2A2018;
+      border-color: #F47421;
+      color: #F47421;
+    }
+    .studio-btn.primary {
+      background: #F47421;
+      border-color: #F47421;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .studio-btn.primary:hover {
+      background: #D95F12;
+      border-color: #D95F12;
+    }
+    .studio-btn.icon-only {
+      padding: 6px 8px;
+    }
+
+    .studio-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .studio-page-title {
+      font-family: 'Archivo', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+    .studio-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .studio-badge.draft {
+      background: rgba(148, 163, 184, 0.15);
+      color: #94A3B8;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    /* GrapesJS Canvas Host & Obsidian Theme */
+    #gjs {
+      height: calc(100vh - 54px) !important;
+      border: none !important;
+    }
+    .gjs-one-bg { background-color: #16181D; }
+    .gjs-two-color { color: #CBD5E1; }
+    .gjs-three-bg { background-color: #F47421; color: #FFFFFF; }
+    .gjs-four-color, .gjs-four-color-h:hover { color: #F47421; }
+    .gjs-pn-btn.gjs-pn-active {
+      color: #F47421;
+      background-color: rgba(244, 116, 33, 0.12);
+    }
+    .gjs-block {
+      border-radius: 6px;
+      border: 1px solid #2A2E39;
+      background: #1D2027;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .gjs-block:hover {
+      border-color: #F47421;
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    .gjs-category-title, .gjs-sm-sector-title {
+      background: #121418;
+      border-bottom: 1px solid #262A34;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* Toast Notification */
+    .studio-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #10B981;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 9999;
+    }
+    .studio-toast.error {
+      background: #EF4444;
+    }
+
+    /* Settings Modal */
+    .studio-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 9998;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .studio-modal {
+      background: #FFFFFF;
+      color: #1A1D24;
+      border-radius: 10px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .studio-modal label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    .studio-modal input[type="text"],
+    .studio-modal input[type="number"],
+    .studio-modal select,
+    .studio-modal textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #D1D5DB;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      margin-bottom: 12px;
+    }
+    .studio-modal input:focus, .studio-modal textarea:focus, .studio-modal select:focus {
+      outline: none;
+      border-color: #F47421;
+    }
+
+    @media (max-width: 960px) {
+      .hide-md { display: none !important; }
+      .studio-page-title { max-width: 120px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR STUDIO -->
+  <header class="studio-topbar">
+    <div class="studio-group">
+      <a href="{% url 'panel_cms_list' %}" class="studio-btn" title="Retour à la liste des pages CMS">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        <span class="hide-md">Pages CMS</span>
+      </a>
+
+      <div class="studio-title-wrap">
+        <span class="studio-page-title" id="studioPageTitle">{{ page.title }}</span>
+        <span id="studioStatusBadge" class="studio-badge {% if not page.is_published %}draft{% endif %}">
+          {% if page.is_published %}PUBLIÉE{% else %}BROUILLON{% endif %}
+        </span>
+      </div>
+    </div>
+
+    <!-- Contrôles Responsive & Outils -->
+    <div class="studio-group hide-md">
+      <button type="button" id="devDesktop" onclick="setDevice('Desktop', this)" class="studio-btn icon-only is-active" title="Vue Ordinateur">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+      </button>
+      <button type="button" id="devTablet" onclick="setDevice('Tablet', this)" class="studio-btn icon-only" title="Vue Tablette">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+      </button>
+      <button type="button" id="devMobile" onclick="setDevice('Mobile portrait', this)" class="studio-btn icon-only" title="Vue Mobile">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+      </button>
+
+      <span style="width:1px;height:20px;background:#262A34;margin:0 4px"></span>
+
+      <button type="button" onclick="editor.UndoManager.undo()" class="studio-btn icon-only" title="Annuler (Ctrl+Z)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+      </button>
+      <button type="button" onclick="editor.UndoManager.redo()" class="studio-btn icon-only" title="Rétablir (Ctrl+Y)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"></path><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"></path></svg>
+      </button>
+      <button type="button" onclick="toggleBorders(this)" class="studio-btn icon-only is-active" title="Afficher/Masquer les contours de grille">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke-dasharray="3 3"></rect></svg>
+      </button>
+      <button type="button" onclick="editor.runCommand('core:preview')" class="studio-btn icon-only" title="Mode Aperçu Plein Écran">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      </button>
+      <button type="button" onclick="editor.runCommand('export-template')" class="studio-btn icon-only" title="Inspecter le code HTML/CSS">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      </button>
+    </div>
+
+    <!-- Actions Enregistrement & SEO -->
+    <div class="studio-group">
+      <button type="button" onclick="openSettingsModal()" class="studio-btn" title="Paramètres de la page & SEO">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span class="hide-md">Paramètres</span>
+      </button>
+
+      <a id="livePreviewLink" href="https://fansan-industrie.com{{ page.get_absolute_url }}" target="_blank" class="studio-btn" title="Ouvrir la page sur le site public">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        <span class="hide-md">Voir Live</span>
+      </a>
+
+      <button type="button" id="saveStudioBtn" onclick="saveCmsPage()" class="studio-btn primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        <span id="saveBtnLabel">Enregistrer</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENEUR GRAPESJS -->
+  <div id="gjs"></div>
+
+  <!-- DONNÉES INITIALES SÉCURISÉES -->
+  <textarea id="initHtml" style="display:none">{{ page.html_content }}</textarea>
+  <textarea id="initCss" style="display:none">{{ page.css_content }}</textarea>
+  <textarea id="initGjsData" style="display:none">{{ page.gjs_data }}</textarea>
+  <textarea id="initAssets" style="display:none">{{ assets_json }}</textarea>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="studioToast" class="studio-toast">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span id="studioToastMsg">Enregistré avec succès !</span>
+  </div>
+
+  <!-- MODAL PARAMÈTRES DE LA PAGE & SEO -->
+  <div id="pageSettingsModal" class="studio-modal-backdrop">
+    <div class="studio-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #E5E7EB">
+        <h3 style="margin:0;font-size:1.25rem;font-family:'Archivo', sans-serif">Paramètres de la Page &amp; SEO</h3>
+        <button type="button" onclick="closeSettingsModal()" style="background:none;border:0;cursor:pointer;color:#6B7280;padding:4px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="pageSettingsForm" onsubmit="submitPageSettings(event)">
+        {% csrf_token %}
+        <label>Titre de la page</label>
+        <input type="text" name="title" value="{{ page.title }}" required>
+
+        <label>Slug URL (/p/...)</label>
+        <input type="text" name="slug" value="{{ page.slug }}" required style="font-family:'IBM Plex Mono', monospace">
+
+        <label>Mode d'affichage</label>
+        <select name="layout_mode">
+          <option value="site_layout" {% if page.layout_mode == 'site_layout' %}selected{% endif %}>Intégré au site (avec En-tête et Pied de page FAN SAN)</option>
+          <option value="standalone" {% if page.layout_mode == 'standalone' %}selected{% endif %}>Page autonome plein écran (Landing Page)</option>
+        </select>
+
+        <label>Méta-description SEO</label>
+        <textarea name="meta_description" rows="3">{{ page.meta_description }}</textarea>
+
+        <label>Ordre dans le menu</label>
+        <input type="number" name="nav_order" value="{{ page.nav_order }}" min="0">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;background:#F9FAFB;border-radius:8px;border:1px solid #E5E7EB;margin-bottom:18px">
+          <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer">
+            <input type="checkbox" name="is_published" {% if page.is_published %}checked{% endif %}>
+            <span>Page publiée en ligne</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer">
+            <input type="checkbox" name="show_in_nav" {% if page.show_in_nav %}checked{% endif %}>
+            <span>Afficher dans le Menu</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer">
+            <input type="checkbox" name="show_in_footer" {% if page.show_in_footer %}checked{% endif %}>
+            <span>Afficher dans le Footer</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:#D95F12">
+            <input type="checkbox" name="is_homepage" {% if page.is_homepage %}checked{% endif %}>
+            <span>Définir comme Page d'Accueil</span>
+          </label>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px">
+          <button type="button" onclick="closeSettingsModal()" style="padding:8px 16px;border-radius:6px;border:1px solid #D1D5DB;background:#FFF;cursor:pointer;font-weight:600">Fermer</button>
+          <button type="submit" style="padding:8px 20px;border-radius:6px;border:0;background:#F47421;color:#FFF;cursor:pointer;font-weight:700">Appliquer &amp; Mettre à jour</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPTS GRAPESJS -->
+  <script src="https://cdn.jsdelivr.net/npm/grapesjs@0.21.13/dist/grapes.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/grapesjs-blocks-basic@1.0.2/dist/index.js"></script>
+
+  <script>
+    var csrfToken = "{{ csrf_token }}";
+    var initHtml = document.getElementById('initHtml').value;
+    var initCss = document.getElementById('initCss').value;
+    var initGjsRaw = document.getElementById('initGjsData').value;
+    var initAssets = [];
+    try {
+      initAssets = JSON.parse(document.getElementById('initAssets').value || "[]");
+    } catch (e) {}
+
+    var editor = grapesjs.init({
+      container: '#gjs',
+      height: 'calc(100vh - 54px)',
+      width: 'auto',
+      fromElement: false,
+      storageManager: false,
+      plugins: [window['gjs-blocks-basic']],
+      pluginsOpts: {
+        'gjs-blocks-basic': {
+          flexGrid: true,
+          category: 'Structure & Base',
+        }
+      },
+      assetManager: {
+        assets: initAssets,
+        upload: "{% url 'panel_cms_upload_asset' %}",
+        uploadName: 'files',
+        headers: {
+          'X-CSRFToken': csrfToken
+        },
+        autoAdd: 1
+      },
+      canvas: {
+        styles: [
+          'https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap',
+          '/static/css/style.css'
+        ]
+      }
+    });
+
+    // Chargement initial du projet JSON ou du HTML/CSS de départ
+    var loadedProject = false;
+    if (initGjsRaw && initGjsRaw.trim() !== "") {
+      try {
+        var parsedProj = JSON.parse(initGjsRaw);
+        if (parsedProj && typeof parsedProj === 'object') {
+          editor.loadProjectData(parsedProj);
+          loadedProject = true;
+        }
+      } catch (err) {
+        console.warn("Fallback HTML load:", err);
+      }
+    }
+    if (!loadedProject) {
+      if (initHtml) editor.setComponents(initHtml);
+      if (initCss) editor.setStyle(initCss);
+    }
+
+    // Activation des contours par défaut pour faciliter l'édition
+    editor.runCommand('sw-visibility');
+
+    // Ajout des Blocs Industriels Sur-Mesure FAN SAN Industrie
+    var bm = editor.BlockManager;
+
+    bm.add('fansan-hero', {
+      label: 'Bannière Hero FAN SAN',
+      category: 'Blocs FAN SAN Industrie',
+      media: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="10" x2="14" y2="10"/><line x1="6" y1="14" x2="18" y2="14"/></svg>',
+      content: `
+        <section class="hero-industrial" style="padding: 72px 0;">
+          <div class="container">
+            <div style="max-width: 740px;">
+              <div class="hero-badge"><span class="live-pulse"></span><span>INGÉNIERIE INDUSTRIELLE &bull; ROUÏBA</span></div>
+              <h1>Titre Principal <span class="accent">Industriel</span> Haute Performance</h1>
+              <p class="lede">Décrivez ici votre solution de ventilation industrielle, désenfumage ou équipement électrique Makel.</p>
+              <div class="hero-actions">
+                <a href="/catalogue/" class="btn btn-primary"><span>Voir le Catalogue</span></a>
+                <a href="/contact/" class="btn btn-outline-white"><span>Demander un Devis</span></a>
+              </div>
+            </div>
+          </div>
+        </section>
+      `
+    });
+
+    bm.add('fansan-stats', {
+      label: 'Bandeau 4 Chiffres Clés',
+      category: 'Blocs FAN SAN Industrie',
+      media: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+      content: `
+        <section class="stats-strip">
+          <div class="container">
+            <div class="stats-grid">
+              <div class="stat-card"><div class="stat-value">+15 Ans</div><div class="stat-label">Expertise industrielle certifiée en Algérie</div></div>
+              <div class="stat-card"><div class="stat-value">F400 120</div><div class="stat-label">Homologation désenfumage 400°C / 2 heures</div></div>
+              <div class="stat-card"><div class="stat-value">48 Heures</div><div class="stat-label">Délai de dimensionnement et devis</div></div>
+              <div class="stat-card"><div class="stat-value">100% Stock</div><div class="stat-label">Disponibilité directe sur stock national</div></div>
+            </div>
+          </div>
+        </section>
+      `
+    });
+
+    bm.add('fansan-domains', {
+      label: 'Grille 3 Cartes Services',
+      category: 'Blocs FAN SAN Industrie',
+      media: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="16" rx="1"/><rect x="16" y="4" width="5" height="16" rx="1"/></svg>',
+      content: `
+        <section class="section">
+          <div class="container">
+            <div class="domains-grid">
+              <div class="domain-box">
+                <span class="domain-index">01 &bull; AÉRAULIQUE</span>
+                <h3>Ventilation Industrielle</h3>
+                <p>Extracteurs muraux, tourelles centrifuges et caissons double peau pour ateliers et usines.</p>
+              </div>
+              <div class="domain-box" style="border-top-color:var(--blue)">
+                <span class="domain-index" style="color:var(--blue)">02 &bull; ÉLECTRICITÉ</span>
+                <h3>Gamme Officielle Makel</h3>
+                <p>Disjoncteurs C60, interrupteurs différentiels et tableaux étanches IP65 normés.</p>
+              </div>
+              <div class="domain-box" style="border-top-color:var(--danger)">
+                <span class="domain-index" style="color:var(--danger)">03 &bull; SÉCURITÉ ERP</span>
+                <h3>Désenfumage F400</h3>
+                <p>Évacuation des fumées chaudes certifiée 400°C pendant 2h pour chantiers et bâtiments publics.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      `
+    });
+
+    bm.add('fansan-split', {
+      label: 'Section Photo + Texte',
+      category: 'Blocs FAN SAN Industrie',
+      media: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="8" height="16" rx="1"/><line x1="14" y1="7" x2="21" y2="7"/><line x1="14" y1="12" x2="21" y2="12"/><line x1="14" y1="17" x2="19" y2="17"/></svg>',
+      content: `
+        <section class="section section-alt">
+          <div class="container">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2.5rem; align-items: center;">
+              <div style="border-radius: 12px; overflow: hidden; border: 1px solid #E2E5EB;">
+                <img src="/static/img/placeholder.svg" alt="Techniciens FAN SAN" style="width:100%; display:block;">
+              </div>
+              <div>
+                <span class="section-tag">ACCOMPAGNEMENT SUR SITE</span>
+                <h2>Bureau d'Études &amp; Mise en Service Technique</h2>
+                <p>Nos équipes accompagnent les bureaux d'ingénierie et installateurs dans le dimensionnement aéraulique et la sécurisation de leurs chantiers industriels.</p>
+                <a href="/contact/" class="btn btn-primary" style="margin-top: 1rem;"><span>Prendre Rendez-vous</span></a>
+              </div>
+            </div>
+          </div>
+        </section>
+      `
+    });
+
+    bm.add('fansan-table', {
+      label: 'Tableau Spécifications',
+      category: 'Blocs FAN SAN Industrie',
+      media: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/></svg>',
+      content: `
+        <section class="section">
+          <div class="container">
+            <div style="background:#FFFFFF; border:1px solid #E2E5EB; border-radius:10px; padding:24px; overflow-x:auto;">
+              <h3 style="margin-bottom:16px;">Fiche de Caractéristiques Techniques</h3>
+              <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                  <tr style="background:#F8F9FA; border-bottom:2px solid #E2E5EB; text-align:left;">
+                    <th style="padding:12px;">Caractéristique</th>
+                    <th style="padding:12px;">Valeur Standard</th>
+                    <th style="padding:12px;">Certification</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid #ECEEF2;"><td style="padding:12px;font-weight:600;">Débit d'Air</td><td style="padding:12px;">7 800 m³/h</td><td style="padding:12px;">ISO 5801</td></tr>
+                  <tr style="border-bottom:1px solid #ECEEF2;"><td style="padding:12px;font-weight:600;">Tension Moteur</td><td style="padding:12px;">380V Triphasé / 50Hz</td><td style="padding:12px;">IE3 Haut Rendement</td></tr>
+                  <tr><td style="padding:12px;font-weight:600;">Indice Protection</td><td style="padding:12px;">IP55 Étanche Poussière</td><td style="padding:12px;">Norme CE</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `
+    });
+
+    bm.add('fansan-cta', {
+      label: 'Bandeau Appel à Devis',
+      category: 'Blocs FAN SAN Industrie',
+      media: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><rect x="14" y="10" width="5" height="4" rx="1"/></svg>',
+      content: `
+        <div class="cta-band">
+          <div class="container">
+            <div class="cta-inner">
+              <div class="cta-copy">
+                <h2>Un projet industriel ou une demande de devis ?</h2>
+                <p>Transmettez votre cahier des charges à notre direction commerciale. Réponse sous 48h.</p>
+              </div>
+              <div><a href="/contact/" class="btn btn-primary"><span>Demander un Chiffrage Express</span></a></div>
+            </div>
+          </div>
+        </div>
+      `
+    });
+
+    // Helper Toast
+    function showToast(msg, isError) {
+      var t = document.getElementById('studioToast');
+      var m = document.getElementById('studioToastMsg');
+      m.textContent = msg;
+      t.className = isError ? 'studio-toast error' : 'studio-toast';
+      t.style.display = 'flex';
+      setTimeout(function() { t.style.display = 'none'; }, 3200);
+    }
+
+    // Contrôles Appareils (Responsive)
+    function setDevice(deviceName, btn) {
+      editor.setDevice(deviceName);
+      document.querySelectorAll('#devDesktop, #devTablet, #devMobile').forEach(function(b) {
+        b.classList.remove('is-active');
+      });
+      btn.classList.add('is-active');
+    }
+
+    // Contrôle bordures
+    var bordersVisible = true;
+    function toggleBorders(btn) {
+      bordersVisible = !bordersVisible;
+      if (bordersVisible) {
+        editor.runCommand('sw-visibility');
+        btn.classList.add('is-active');
+      } else {
+        editor.stopCommand('sw-visibility');
+        btn.classList.remove('is-active');
+      }
+    }
+
+    // Sauvegarde AJAX GrapesJS
+    function saveCmsPage() {
+      var btn = document.getElementById('saveStudioBtn');
+      var lbl = document.getElementById('saveBtnLabel');
+      btn.disabled = true;
+      lbl.textContent = 'Enregistrement...';
+
+      var payload = {
+        html: editor.getHtml(),
+        css: editor.getCss(),
+        projectData: editor.getProjectData()
+      };
+
+      fetch("{% url 'panel_cms_save_api' page.pk %}", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.ok) {
+          showToast('Page enregistrée et publiée à ' + data.updated_at, false);
+        } else {
+          showToast(data.error || 'Erreur lors de la sauvegarde', true);
+        }
+      })
+      .catch(function() {
+        showToast('Erreur réseau pendant la sauvegarde', true);
+      })
+      .finally(function() {
+        btn.disabled = false;
+        lbl.textContent = 'Enregistrer';
+      });
+    }
+
+    // Raccourci clavier Ctrl+S / Cmd+S
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveCmsPage();
+      }
+    });
+
+    // Modal Paramètres Page & SEO
+    function openSettingsModal() {
+      document.getElementById('pageSettingsModal').style.display = 'flex';
+    }
+    function closeSettingsModal() {
+      document.getElementById('pageSettingsModal').style.display = 'none';
+    }
+    function submitPageSettings(e) {
+      e.preventDefault();
+      var form = document.getElementById('pageSettingsForm');
+      var formData = new FormData(form);
+      fetch("{% url 'panel_cms_settings_api' page.pk %}", {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrfToken },
+        body: formData
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.ok) {
+          document.getElementById('studioPageTitle').textContent = data.title;
+          var badge = document.getElementById('studioStatusBadge');
+          if (data.is_published) {
+            badge.textContent = 'PUBLIÉE';
+            badge.className = 'studio-badge';
+          } else {
+            badge.textContent = 'BROUILLON';
+            badge.className = 'studio-badge draft';
+          }
+          document.getElementById('livePreviewLink').href = data.public_url;
+          closeSettingsModal();
+          showToast('Paramètres SEO et navigation mis à jour', false);
+        } else {
+          showToast('Erreur de mise à jour des paramètres', true);
+        }
+      })
+      .catch(function() {
+        showToast('Erreur réseau', true);
+      });
+    }
+  </script>
+</body>
+</html>
+

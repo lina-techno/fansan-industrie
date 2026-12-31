@@ -1,0 +1,265 @@
+{% extends "panel/base.html" %}
+{% block title %}CMS &amp; Constructeur de Pages GrapesJS — Direction FAN SAN{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+  <div>
+    <p class="kicker">SYSTÈME DE GESTION DE CONTENU (FULL CMS)</p>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:4px">Pages CMS &amp; Studio Visuel</h1>
+    <p class="muted" style="margin:0;font-size:0.94rem">
+      Créez, concevez par glisser-déposer avec GrapesJS et publiez instantanément des pages sur mesure sur le site FAN SAN Industrie.
+    </p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a href="{% url 'panel_cms_media' %}" class="btn ghost">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+      <span>Médiathèque ({{ media_count }})</span>
+    </a>
+    <button type="button" onclick="openCreateCmsModal()" class="btn accent">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span>Nouvelle Page CMS</span>
+    </button>
+  </div>
+</div>
+
+<!-- Statistiques CMS -->
+<div class="stat-grid" style="margin-bottom:24px">
+  <div class="stat">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="label">Total Pages CMS</div>
+      <div class="stat-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+      </div>
+    </div>
+    <div class="val">{{ stats.total }}</div>
+  </div>
+  <div class="stat">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="label">Publiées en Ligne</div>
+      <div class="stat-icon ok">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+    </div>
+    <div class="val">{{ stats.published }}</div>
+  </div>
+  <div class="stat">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="label">Intégrées au Menu</div>
+      <div class="stat-icon orange">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </div>
+    </div>
+    <div class="val">{{ stats.in_nav }}</div>
+  </div>
+  <div class="stat">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="label">Brouillons</div>
+      <div class="stat-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+      </div>
+    </div>
+    <div class="val">{{ stats.drafts }}</div>
+  </div>
+</div>
+
+<!-- Barre de recherche -->
+<div class="panel-card" style="margin-bottom:20px;padding:16px 20px">
+  <form method="get" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:240px;position:relative">
+      <input type="text" name="q" value="{{ q }}" placeholder="Rechercher une page par titre ou URL (slug)..." style="width:100%">
+    </div>
+    <button type="submit" class="btn accent small">Rechercher</button>
+    {% if q %}
+      <a href="{% url 'panel_cms_list' %}" class="btn ghost small">Réinitialiser</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Liste des Pages CMS -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Titre &amp; Chemin URL</th>
+        <th>Affichage</th>
+        <th>Visibilité &amp; Statut</th>
+        <th>Mise à jour</th>
+        <th style="text-align:right">Studio &amp; Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for page in pages %}
+      <tr>
+        <td>
+          <div style="font-weight:700;font-size:1rem;color:var(--ink)">
+            {{ page.title }}
+            {% if page.is_homepage %}
+              <span class="tag orange" style="margin-left:6px;font-size:0.7rem">PAGE D'ACCUEIL</span>
+            {% endif %}
+          </div>
+          <div class="mono muted" style="font-size:0.78rem;margin-top:2px">
+            {{ page.get_absolute_url }}
+          </div>
+        </td>
+        <td>
+          {% if page.layout_mode == 'standalone' %}
+            <span class="tag">Plein écran autonome</span>
+          {% else %}
+            <span class="tag ok">Intégré (Header/Footer)</span>
+          {% endif %}
+        </td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            {% if page.is_published %}
+              <span class="tag ok">Publiée</span>
+            {% else %}
+              <span class="tag">Brouillon</span>
+            {% endif %}
+            {% if page.show_in_nav %}
+              <span class="tag orange">Menu</span>
+            {% endif %}
+            {% if page.show_in_footer %}
+              <span class="tag">Footer</span>
+            {% endif %}
+          </div>
+        </td>
+        <td>
+          <span class="mono muted" style="font-size:0.8rem">{{ page.updated_at|date:"d/m/Y H:i" }}</span>
+        </td>
+        <td style="text-align:right">
+          <div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+            <a href="{% url 'panel_cms_builder' page.pk %}" class="btn accent small" title="Ouvrir dans GrapesJS Studio">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+              <span>Éditer (GrapesJS)</span>
+            </a>
+
+            <a href="https://fansan-industrie.com{{ page.get_absolute_url }}" target="_blank" class="btn ghost small" title="Voir en ligne">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+
+            <form method="post" action="{% url 'panel_cms_duplicate' page.pk %}" style="margin:0">
+              {% csrf_token %}
+              <button type="submit" class="btn ghost small" title="Dupliquer cette page">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </button>
+            </form>
+
+            <form method="post" action="{% url 'panel_cms_delete' page.pk %}" style="margin:0" onsubmit="return confirm('Supprimer définitivement la page CMS « {{ page.title|escapejs }} » ?')">
+              {% csrf_token %}
+              <button type="submit" class="btn ghost small" style="color:var(--danger)" title="Supprimer">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" style="text-align:center;padding:48px 20px">
+          <div style="max-width:460px;margin:0 auto">
+            <div style="width:52px;height:52px;border-radius:12px;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center;margin:0 auto 14px auto">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+            </div>
+            <h3 style="margin-bottom:6px">Aucune page CMS personnalisée</h3>
+            <p class="muted" style="margin-bottom:18px;font-size:0.9rem">
+              Utilisez le constructeur visuel GrapesJS pour créer des pages d'information, fiches normes, ou landing pages sur mesure sans coder.
+            </p>
+            <button type="button" onclick="openCreateCmsModal()" class="btn accent">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Créer votre première page CMS</span>
+            </button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- MODAL DE CRÉATION D'UNE PAGE CMS -->
+<div id="createCmsModal" class="modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(15,17,21,0.72);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;padding:20px">
+  <div class="panel-card" style="max-width:640px;width:100%;max-height:92vh;overflow-y:auto;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,0.35)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)">
+      <div>
+        <span class="kicker">NOUVELLE PAGE SUR MESURE</span>
+        <h2 style="margin:2px 0 0 0;font-size:1.35rem">Créer &amp; Lancer GrapesJS</h2>
+      </div>
+      <button type="button" onclick="closeCreateCmsModal()" class="btn ghost small">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <form method="post" action="{% url 'panel_cms_create' %}" class="stack" style="gap:16px">
+      {% csrf_token %}
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="field">
+          <label>Titre de la page *</label>
+          <input type="text" name="title" required placeholder="Ex : Certifications F400 120">
+        </div>
+        <div class="field">
+          <label>URL personnalisée (Slug)</label>
+          <input type="text" name="slug" placeholder="auto-genere-si-vide" class="mono">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Modèle de départ (Starter Template)</label>
+        <select name="starter_template">
+          <option value="industrial_landing">Landing Page Industrielle Complète (Hero + Pôles + CTA)</option>
+          <option value="technical_norm">Dossier Technique &amp; Normes (Image + Tableau Spécifications)</option>
+          <option value="blank">Page Blanche (Canvas vierge)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Mode d'affichage sur le site</label>
+        <select name="layout_mode">
+          <option value="site_layout">Intégré au site (avec En-tête et Pied de page FAN SAN)</option>
+          <option value="standalone">Page autonome / Landing Page plein écran</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Méta-description SEO</label>
+        <textarea name="meta_description" rows="2" placeholder="Courte description pour Google et les moteurs de recherche..."></textarea>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;padding:12px 14px;background:var(--paper);border-radius:8px;border:1px solid var(--line)">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.86rem;font-weight:600">
+          <input type="checkbox" name="is_published" checked>
+          <span>Publier en ligne</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.86rem;font-weight:600">
+          <input type="checkbox" name="show_in_nav">
+          <span>Ajouter au Menu</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.86rem;font-weight:600">
+          <input type="checkbox" name="show_in_footer" checked>
+          <span>Ajouter au Footer</span>
+        </label>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:10px;border-top:1px solid var(--line)">
+        <button type="button" onclick="closeCreateCmsModal()" class="btn ghost">Annuler</button>
+        <button type="submit" class="btn accent">
+          <span>Créer &amp; Ouvrir le Studio</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openCreateCmsModal() {
+    var modal = document.getElementById('createCmsModal');
+    if (modal) modal.style.display = 'flex';
+  }
+  function closeCreateCmsModal() {
+    var modal = document.getElementById('createCmsModal');
+    if (modal) modal.style.display = 'none';
+  }
+</script>
+{% endblock %}
+

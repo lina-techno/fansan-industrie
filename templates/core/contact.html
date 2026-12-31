@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Contact & Demande de Devis — SARL FAN SAN Industrie{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <nav class="crumbs">
+      <a href="{% url 'core:home' %}">Accueil</a>
+      <span>/</span>
+      <span class="current">Contact &amp; Demande de Chiffrage</span>
+    </nav>
+
+    <div style="max-width:740px;margin-bottom:3rem">
+      <span class="section-tag">CONTACT &amp; DEVIS RAPIDE</span>
+      <h1>Parlons de votre projet</h1>
+      <p class="lede">
+        Ventilation industrielle, aération d'ateliers ou matériel électrique Makel :
+        décrivez votre besoin ou transmettez vos plans, notre équipe technique vous répond sous 24 à 48h.
+      </p>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+      <div style="background:var(--emerald-soft);border:1px solid var(--emerald-border);border-left:4px solid var(--emerald);padding:16px 20px;border-radius:var(--radius-sm);color:#065F46;font-weight:700;margin-bottom:2rem;display:flex;align-items:center;gap:10px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>{{ message }}</span>
+      </div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="contact-layout {% if not site_settings.phone and not site_settings.email and not site_settings.address and not site_settings.working_hours %}single-column{% endif %}">
+      <!-- Colonne Coordonnées Officielles (visible uniquement si renseigné dans l'administration) -->
+      {% if site_settings.phone or site_settings.email or site_settings.address or site_settings.working_hours %}
+      <div>
+        {% if site_settings.phone or site_settings.email or site_settings.address %}
+        <div class="contact-card-box" style="margin-bottom:24px">
+          <h3 style="font-size:1.25rem;margin-bottom:1.2rem">Coordonnées</h3>
+
+          <div style="display:flex;flex-direction:column;gap:18px">
+            {% if site_settings.phone %}
+            <div style="display:flex;gap:12px;align-items:flex-start">
+              <div style="width:36px;height:36px;border-radius:8px;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              </div>
+              <div>
+                <span class="muted" style="font-size:0.75rem;text-transform:uppercase;font-weight:700;display:block">Ligne Directe / Chiffrage</span>
+                <a href="tel:{{ site_settings.phone }}" style="font-size:1.05rem;font-weight:700;color:var(--ink)">{{ site_settings.phone }}</a>
+              </div>
+            </div>
+            {% endif %}
+
+            {% if site_settings.email %}
+            <div style="display:flex;gap:12px;align-items:flex-start">
+              <div style="width:36px;height:36px;border-radius:8px;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              </div>
+              <div>
+                <span class="muted" style="font-size:0.75rem;text-transform:uppercase;font-weight:700;display:block">E-mail Commercial &amp; Devis</span>
+                <a href="mailto:{{ site_settings.email }}" style="font-size:0.95rem;font-weight:700;color:var(--orange)">{{ site_settings.email }}</a>
+              </div>
+            </div>
+            {% endif %}
+
+            {% if site_settings.address %}
+            <div style="display:flex;gap:12px;align-items:flex-start">
+              <div style="width:36px;height:36px;border-radius:8px;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              </div>
+              <div>
+                <span class="muted" style="font-size:0.75rem;text-transform:uppercase;font-weight:700;display:block">Adresse &amp; Ateliers</span>
+                <div style="font-size:0.92rem;color:var(--ink-soft);font-weight:500">{{ site_settings.address }}</div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Carte Horaires & Bureau d'études -->
+        {% if site_settings.working_hours %}
+        <div class="contact-card-box">
+          <h4 style="margin-bottom:0.8rem">Horaires d'Ouverture</h4>
+          <p style="font-size:0.88rem;margin-bottom:1rem">
+            Nos équipes techniques vous accueillent et vous conseillent : <strong>{{ site_settings.working_hours }}</strong>.
+          </p>
+          {% if site_settings.working_days_note %}
+          <div style="padding:10px 14px;background:var(--white);border-radius:var(--radius-sm);border:1px solid var(--line);font-size:0.85rem">
+            <span style="color:var(--emerald);font-weight:700">&bull; Bureau d'Études Ouvert</span> &bull; {{ site_settings.working_days_note }}
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Formulaire de Devis Express -->
+      <div style="background:var(--white);border:1px solid var(--line);border-radius:var(--radius-md);padding:clamp(1.8rem, 3.5vw, 2.5rem);box-shadow:var(--shadow-sm)">
+        <h3 style="font-size:1.35rem;margin-bottom:0.4rem">Demande de Chiffrage &amp; Étude de Projet</h3>
+        <p style="font-size:0.9rem;color:var(--steel);margin-bottom:1.8rem">
+          Remplissez le formulaire ci-dessous avec les caractéristiques souhaitées (débits, diamètres, tensions...).
+        </p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="form-grid">
+            <div>
+              <label for="{{ form.name.id_for_label }}">Nom et Prénom *</label>
+              {{ form.name }}
+            </div>
+            <div>
+              <label for="{{ form.email.id_for_label }}">Adresse E-mail professionnelle *</label>
+              {{ form.email }}
+            </div>
+            <div>
+              <label for="{{ form.phone.id_for_label }}">Numéro de Téléphone *</label>
+              {{ form.phone }}
+            </div>
+            <div>
+              <label for="{{ form.company.id_for_label }}">Société / Organisme</label>
+              {{ form.company }}
+            </div>
+            <div class="full">
+              <label for="{{ form.subject.id_for_label }}">Objet de la demande / Référence souhaitée</label>
+              {{ form.subject }}
+            </div>
+            <div class="full">
+              <label for="{{ form.message.id_for_label }}">Description du besoin ou spécifications techniques *</label>
+              {{ form.message }}
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-primary" style="width:100%;padding:14px">
+                <span>Envoyer ma Demande de Devis</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

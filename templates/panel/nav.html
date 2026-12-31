@@ -1,0 +1,198 @@
+<aside class="panel-sidebar">
+  <!-- Profil Administrateur FAN SAN -->
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:12px;min-width:0">
+      <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg, var(--orange), var(--orange-dark));color:var(--white);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:1.15rem;box-shadow:0 4px 12px rgba(244,116,33,0.3);flex-shrink:0">
+        {{ request.user.first_name|default:request.user.username|slice:":2"|upper }}
+      </div>
+      <div style="min-width:0">
+        <div style="font-weight:700;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)">
+          {{ request.user.get_full_name|default:request.user.username }}
+        </div>
+        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--orange);font-weight:600;display:inline-flex;align-items:center;gap:5px">
+          {% if request.user.is_superuser %}
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span>Super Administrateur</span>
+          {% else %}
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Direction &amp; Staff</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <button type="button" class="mobile-close-sidebar-btn" onclick="togglePanelMenu()" aria-label="Fermer le menu" style="display:none;background:var(--paper);border:1px solid var(--line);border-radius:6px;width:34px;height:34px;align-items:center;justify-content:center;cursor:pointer;color:var(--steel);flex-shrink:0">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
+
+  <!-- GROUPE 1 : PILOTAGE & CATALOGUE INDUSTRIEL -->
+  {% if request.user.is_superuser or user_access.can_dashboard or user_access.can_products or user_access.can_vitrine or user_access.can_categories or user_access.can_brands %}
+  <div class="panel-nav-section" style="margin-top:0">Pilotage &amp; Catalogue</div>
+  <nav style="display:flex;flex-direction:column;gap:3px">
+    {% if request.user.is_superuser or user_access.can_dashboard %}
+    <a href="{% url 'panel_home' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_home' %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span>Tableau de bord</span>
+      </span>
+    </a>
+    {% endif %}
+
+    {% if request.user.is_superuser or user_access.can_products %}
+    <a href="{% url 'panel_products' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_products' or request.resolver_match.url_name == 'panel_product_edit' %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <span>Catalogue Produits</span>
+      </span>
+      <span class="nav-badge">{{ total_products_count }}</span>
+    </a>
+
+    <a href="{% url 'panel_product_create' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_product_create' %}active{% endif %}" style="color:var(--orange);font-weight:700">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--orange)"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span>Ajouter un produit</span>
+      </span>
+    </a>
+    {% endif %}
+
+    {% if request.user.is_superuser or user_access.can_vitrine %}
+    <a href="{% url 'panel_vitrine' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_vitrine' %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        <span>Sélection Vitrine</span>
+      </span>
+      <span class="nav-badge orange">{{ featured_count }}</span>
+    </a>
+    {% endif %}
+
+    {% if request.user.is_superuser or user_access.can_categories %}
+    <a href="{% url 'panel_categories' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_categories' %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+        <span>Catégories &amp; Familles</span>
+      </span>
+    </a>
+    {% endif %}
+
+    {% if request.user.is_superuser or user_access.can_brands %}
+    <a href="{% url 'panel_brands' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_brands' %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+        <span>Marques (Makel...)</span>
+      </span>
+    </a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  <!-- GROUPE 2 : CMS & CONSTRUCTEUR VISUEL -->
+  {% if request.user.is_superuser or user_access.can_cms_media %}
+  <div class="panel-nav-section">CMS &amp; Pages Web</div>
+  <nav style="display:flex;flex-direction:column;gap:3px">
+    <a href="{% url 'panel_cms_media' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_cms_media' %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+        <span>Médiathèque CMS</span>
+      </span>
+    </a>
+  </nav>
+  {% endif %}
+
+  <!-- GROUPE 3 : RÉSEAU & RELATION CLIENT -->
+  {% if request.user.is_superuser or user_access.can_partners or user_access.can_messages %}
+  <div class="panel-nav-section">Réseau &amp; Relation Client</div>
+  <nav style="display:flex;flex-direction:column;gap:3px">
+    {% if request.user.is_superuser or user_access.can_partners %}
+    <a href="{% url 'panel_partners' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_partners' %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Partenaires &amp; Réseau</span>
+      </span>
+    </a>
+    {% endif %}
+
+    {% if request.user.is_superuser or user_access.can_messages %}
+    <a href="{% url 'panel_messages' %}" class="panel-nav-link {% if 'message' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span>Messages &amp; Devis</span>
+      </span>
+      {% if unread_messages_count > 0 %}
+        <span class="nav-badge urgent">{{ unread_messages_count }}</span>
+      {% endif %}
+    </a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  <!-- GROUPE 4 : DIRECTION & CONFIGURATION -->
+  <div class="panel-nav-section">Direction &amp; Configuration</div>
+  <nav style="display:flex;flex-direction:column;gap:3px">
+    {% if request.user.is_superuser or user_access.can_team %}
+    <a href="{% url 'panel_team' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_team' %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Comptes &amp; Accès</span>
+      </span>
+    </a>
+    {% endif %}
+
+    <a href="{% url 'panel_profil' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_profil' %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+        <span>Mon Profil</span>
+      </span>
+    </a>
+
+    {% if request.user.is_superuser or user_access.can_settings %}
+    <a href="{% url 'panel_settings' %}" class="panel-nav-link {% if request.resolver_match.url_name == 'panel_settings' %}active{% endif %}">
+      <span class="panel-nav-link-left">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>Paramètres du site</span>
+      </span>
+    </a>
+    {% endif %}
+  </nav>
+
+  <!-- GROUPE 4 : SERVEUR, MONITORING & HÉBERGEMENT -->
+  <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:3px">
+    <div class="panel-nav-section" style="margin:0 0 6px 0">Serveur &amp; Infrastructure</div>
+    <a href="https://backend.fansan-industrie.com/" target="_blank" rel="noopener" class="panel-nav-link" style="font-size:0.8rem;padding:6px 10px">
+      <span class="panel-nav-link-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        <span>Santé &amp; Latence API</span>
+      </span>
+      <span style="font-size:0.7rem;color:var(--emerald);font-weight:700">LIVE</span>
+    </a>
+    <a href="https://velora.octenium.net:2083/" target="_blank" rel="noopener" class="panel-nav-link" style="font-size:0.8rem;padding:6px 10px">
+      <span class="panel-nav-link-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+        <span>cPanel (Port 2083)</span>
+      </span>
+    </a>
+    <a href="https://velora.octenium.net:2096/" target="_blank" rel="noopener" class="panel-nav-link" style="font-size:0.8rem;padding:6px 10px">
+      <span class="panel-nav-link-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+        <span>Webmail (Port 2096)</span>
+      </span>
+    </a>
+    <a href="https://fansan-industrie.com/sitemap.xml" target="_blank" rel="noopener" class="panel-nav-link" style="font-size:0.8rem;padding:6px 10px">
+      <span class="panel-nav-link-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        <span>Sitemap XML SEO</span>
+      </span>
+    </a>
+  </div>
+
+  <!-- Pied de Sidebar : Liens directs Site Public et Déconnexion -->
+  <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:0.84rem">
+    <a href="https://fansan-industrie.com/" style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--orange)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <span>Site Public</span>
+    </a>
+    <a href="{% url 'panel_logout' %}" style="color:var(--danger);font-weight:700;display:inline-flex;align-items:center;gap:4px">
+      <span>Déconnexion</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+    </a>
+  </div>
+</aside>

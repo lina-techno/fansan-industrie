@@ -1,0 +1,314 @@
+{% extends "panel/base.html" %}
+{% block title %}Ajouter un Produit — Direction FAN SAN Industrie{% endblock %}
+
+{% block content %}
+<div style="max-width:920px;margin:0 auto">
+  <div style="margin-bottom:22px">
+    <a href="{% url 'panel_products' %}" class="mono muted" style="font-size:0.82rem;display:inline-flex;align-items:center;gap:6px;margin-bottom:8px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <span>Retour au Catalogue Produits</span>
+    </a>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:6px">Ajouter un Nouveau Produit</h1>
+    <p class="muted" style="margin:0;font-size:0.94rem">
+      Formulaire ergonomique en 4 étapes : Photo principale, identification &amp; catégorie, caractéristiques techniques et galerie photos.
+    </p>
+  </div>
+
+  {% if errors %}
+  <div class="flash-item error" style="margin-bottom:22px;flex-direction:column;align-items:flex-start">
+    <div style="display:flex;align-items:center;gap:8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      <strong>Veuillez vérifier les champs suivants :</strong>
+    </div>
+    <ul style="margin:6px 0 0 18px;padding:0">
+      {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="stack" style="gap:24px" onsubmit="syncSpecsBeforeSubmit()">
+    {% csrf_token %}
+
+    <!-- ÉTAPE 1 : PHOTO PRINCIPALE -->
+    <div class="panel-card panel-card-accent">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <span style="width:32px;height:32px;border-radius:6px;background:var(--orange);color:var(--white);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800">1</span>
+        <div>
+          <h2 style="font-size:1.2rem">Photo Principale de l'Équipement</h2>
+          <p class="muted" style="margin:0;font-size:0.84rem">Visuel de couverture affiché dans le catalogue et sur la page d'accueil.</p>
+        </div>
+      </div>
+
+      <div style="border:2px dashed var(--orange);border-radius:10px;padding:24px;text-align:center;background:var(--paper)">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          </div>
+          <label for="id_cover_image" class="btn accent" style="cursor:pointer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span>Sélectionner la photo du produit</span>
+          </label>
+          <input type="file" id="id_cover_image" name="cover_image" accept="image/*" onchange="previewMainPhoto(this)" style="display:none">
+          <span class="muted" style="font-size:0.82rem">Formats supportés : JPG, PNG, WEBP haute définition</span>
+        </div>
+
+        <div id="cover-preview-wrap" style="margin-top:16px;display:none">
+          <div style="font-weight:700;font-size:0.86rem;color:var(--emerald);margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:6px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Aperçu de l'image sélectionnée :</span>
+          </div>
+          <img id="cover-preview-img" src="#" alt="Aperçu" style="max-height:220px;margin:0 auto;border-radius:8px;border:1px solid var(--line)">
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 2 : IDENTIFICATION, CATÉGORIE & MARQUE -->
+    <div class="panel-card panel-card-accent">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+        <span style="width:32px;height:32px;border-radius:6px;background:var(--orange);color:var(--white);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800">2</span>
+        <div>
+          <h2 style="font-size:1.2rem">Identification, Famille &amp; Marque</h2>
+          <p class="muted" style="margin:0;font-size:0.84rem">Nom commercial, catégorie du catalogue, marque et référence technique.</p>
+        </div>
+      </div>
+
+      <div class="stack" style="gap:16px">
+        <div class="field">
+          <label for="id_name">Nom du produit / équipement *</label>
+          <input type="text" id="id_name" name="name" required placeholder="Ex : Extracteur d'air hélicoïde industriel Ø500mm" style="font-size:1.05rem;font-weight:700">
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px">
+          <div class="field">
+            <label for="id_category">Famille / Catégorie *</label>
+            <select id="id_category" name="category" required style="font-weight:700">
+              {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+            <small class="muted" style="font-size:0.78rem">
+              <a href="{% url 'panel_categories' %}" target="_blank" style="color:var(--orange);text-decoration:underline">+ Gérer ou ajouter une catégorie</a>
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="id_brand">Marque associée</label>
+            <select id="id_brand" name="brand">
+              <option value="">— Fabrication FAN SAN Industrie —</option>
+              {% for b in brands %}
+              <option value="{{ b.id }}">{{ b.name }}</option>
+              {% endfor %}
+            </select>
+            <input type="text" name="new_brand_name" placeholder="Ou créer une nouvelle marque (ex: Makel)" style="margin-top:6px;font-size:0.85rem">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px">
+          <div class="field">
+            <label for="id_reference">Référence technique / SKU (optionnel)</label>
+            <input type="text" id="id_reference" name="reference" placeholder="Ex : FS-EXT-500M / MKL-MCB-16C" class="mono">
+          </div>
+          <div class="field">
+            <label for="id_slug">Slug URL (généré automatiquement si vide)</label>
+            <input type="text" id="id_slug" name="slug" placeholder="Auto-généré à partir du nom" class="mono">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 3 : DESCRIPTIONS & CARACTÉRISTIQUES TECHNIQUES -->
+    <div class="panel-card panel-card-accent">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+        <span style="width:32px;height:32px;border-radius:6px;background:var(--orange);color:var(--white);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800">3</span>
+        <div>
+          <h2 style="font-size:1.2rem">Descriptions &amp; Caractéristiques Techniques</h2>
+          <p class="muted" style="margin:0;font-size:0.84rem">Présentation commerciale et tableau de spécifications techniques.</p>
+        </div>
+      </div>
+
+      <div class="stack" style="gap:16px">
+        <div class="field">
+          <label for="id_short_desc">Description courte (chapeau)</label>
+          <input type="text" id="id_short_desc" name="short_description" maxlength="240" placeholder="Résumé concis affiché sur les cartes du catalogue (max 240 caractères)">
+        </div>
+
+        <div class="field">
+          <label for="id_desc">Description technique détaillée</label>
+          <textarea id="id_desc" name="description" rows="4" placeholder="Applications, matériaux, normes de sécurité, avantages d'installation..."></textarea>
+        </div>
+
+        <!-- Constructeur interactif de caractéristiques -->
+        <div style="background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <div>
+              <strong style="font-size:0.92rem;color:var(--ink)">Tableau des Caractéristiques Techniques (Format « Clé : valeur »)</strong>
+              <p class="muted" style="margin:2px 0 0 0;font-size:0.8rem">Une ligne par caractéristique (ex: <code>Débit d'air : 7800 m³/h</code>, <code>Tension : 230V / 50Hz</code>).</p>
+            </div>
+            <button type="button" onclick="addSpecLine()" class="btn ghost small">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Ajouter une ligne</span>
+            </button>
+          </div>
+
+          <div id="specs-builder" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+            <div class="spec-row" style="display:grid;grid-template-columns:1fr 1.2fr 38px;gap:8px">
+              <input type="text" class="spec-k" placeholder="Caractéristique (ex: Débit d'air nominal)">
+              <input type="text" class="spec-v" placeholder="Valeur (ex: 7 800 m³/h)">
+              <button type="button" onclick="this.parentElement.remove()" class="btn danger small">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+            <div class="spec-row" style="display:grid;grid-template-columns:1fr 1.2fr 38px;gap:8px">
+              <input type="text" class="spec-k" placeholder="Caractéristique (ex: Indice de protection)">
+              <input type="text" class="spec-v" placeholder="Valeur (ex: IP55)">
+              <button type="button" onclick="this.parentElement.remove()" class="btn danger small">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="id_specifications" style="font-size:0.8rem;color:var(--steel)">Ou saisie directe multiligne (Clé : valeur) :</label>
+            <textarea id="id_specifications" name="specifications" rows="4" class="mono" style="font-size:0.85rem" placeholder="Débit d'air : 7800 m³/h&#10;Pression : 190 Pa&#10;Alimentation : 230V / 400V"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 4 : GALERIE PHOTOS ADDITIONNELLES -->
+    <div class="panel-card panel-card-accent">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <span style="width:32px;height:32px;border-radius:6px;background:var(--orange);color:var(--white);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800">4</span>
+        <div>
+          <h2 style="font-size:1.2rem">Galerie Photos Additionnelles (Optionnel)</h2>
+          <p class="muted" style="margin:0;font-size:0.84rem">Ajoutez des vues complémentaires, schémas de côtes ou photos d'installation.</p>
+        </div>
+      </div>
+
+      <div id="gallery-container" style="display:flex;flex-direction:column;gap:12px;margin-bottom:14px">
+        <div class="gallery-row" style="background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)) 40px;gap:12px;align-items:end">
+          <div class="field">
+            <label style="font-size:0.8rem">Fichier Image</label>
+            <input type="file" name="gallery_photo_0" accept="image/*" style="font-size:0.84rem">
+          </div>
+          <div class="field">
+            <label style="font-size:0.8rem">Légende de la photo</label>
+            <input type="text" name="gallery_caption[]" placeholder="Ex : Vue de profil / Schéma technique">
+          </div>
+          <div class="field">
+            <label style="font-size:0.8rem">Ordre</label>
+            <input type="number" name="gallery_order[]" value="1" min="0">
+          </div>
+          <button type="button" onclick="this.closest('.gallery-row').remove()" class="btn danger small" style="height:38px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" onclick="addGalleryRow()" class="btn ghost" style="width:100%;border:2px dashed var(--orange);color:var(--orange);font-weight:700">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span>Ajouter une autre photo à la galerie</span>
+      </button>
+    </div>
+
+    <!-- VISIBILITÉ & ENREGISTREMENT -->
+    <div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px">
+      <div style="display:flex;gap:24px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer">
+          <input type="checkbox" name="is_active" checked style="width:18px;height:18px;accent-color:var(--orange)">
+          <span>Publier et rendre visible sur le site</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer">
+          <input type="checkbox" name="is_featured" checked style="width:18px;height:18px;accent-color:var(--orange)">
+          <span style="display:inline-flex;align-items:center;gap:5px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="color:var(--orange)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span>Mettre en avant sur la page d'accueil (Vitrine)</span>
+          </span>
+        </label>
+      </div>
+
+      <div style="display:flex;gap:12px">
+        <a href="{% url 'panel_products' %}" class="btn ghost">Annuler</a>
+        <button type="submit" class="btn accent" style="padding:12px 28px;font-size:1rem">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Enregistrer &amp; Publier le Produit</span>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+let galleryIdx = 1;
+
+function previewMainPhoto(input) {
+  if (input.files && input.files[0]) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('cover-preview-img').src = e.target.result;
+      document.getElementById('cover-preview-wrap').style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function addSpecLine() {
+  var container = document.getElementById('specs-builder');
+  var row = document.createElement('div');
+  row.className = 'spec-row';
+  row.style = 'display:grid;grid-template-columns:1fr 1.2fr 38px;gap:8px';
+  row.innerHTML = `
+    <input type="text" class="spec-k" placeholder="Caractéristique (ex: Débit d'air)">
+    <input type="text" class="spec-v" placeholder="Valeur (ex: 1800 m³/h)">
+    <button type="button" onclick="this.parentElement.remove()" class="btn danger small">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  `;
+  container.appendChild(row);
+}
+
+function syncSpecsBeforeSubmit() {
+  var rows = document.querySelectorAll('#specs-builder .spec-row');
+  var lines = [];
+  rows.forEach(function(r) {
+    var k = r.querySelector('.spec-k').value.trim();
+    var v = r.querySelector('.spec-v').value.trim();
+    if (k && v) lines.push(k + ' : ' + v);
+    else if (k) lines.push(k);
+  });
+  var textarea = document.getElementById('id_specifications');
+  if (lines.length > 0) {
+    textarea.value = textarea.value.trim()
+      ? textarea.value.trim() + '\n' + lines.join('\n')
+      : lines.join('\n');
+  }
+}
+
+function addGalleryRow() {
+  var container = document.getElementById('gallery-container');
+  var num = galleryIdx + 1;
+  var row = document.createElement('div');
+  row.className = 'gallery-row';
+  row.style = 'background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)) 40px;gap:12px;align-items:end';
+  row.innerHTML = `
+    <div class="field">
+      <label style="font-size:0.8rem">Fichier Image</label>
+      <input type="file" name="gallery_photo_${galleryIdx}" accept="image/*" style="font-size:0.84rem">
+    </div>
+    <div class="field">
+      <label style="font-size:0.8rem">Légende de la photo</label>
+      <input type="text" name="gallery_caption[]" placeholder="Ex : Détail technique #${num}">
+    </div>
+    <div class="field">
+      <label style="font-size:0.8rem">Ordre</label>
+      <input type="number" name="gallery_order[]" value="${num}" min="0">
+    </div>
+    <button type="button" onclick="this.closest('.gallery-row').remove()" class="btn danger small" style="height:38px">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  `;
+  container.appendChild(row);
+  galleryIdx++;
+}
+</script>
+{% endblock %}

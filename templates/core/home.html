@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- 1. HERO SECTION MINIMALISTE & RÉALISTE -->
+<section class="hero-industrial">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="hero-pill">
+          <span class="hero-pill-dot"></span>
+          <span>{{ site_settings.hero_badge|default:"SARL FAN SAN INDUSTRIE • ALGÉRIE" }}</span>
+        </div>
+        <h1>
+          {{ site_settings.formatted_hero_title|safe }}
+        </h1>
+        <p class="lede">
+          {{ site_settings.hero_description|default:"Fabricant algérien d'extracteurs d'air et distributeur officiel du matériel électrique Makel. Nous concevons et livrons des solutions fiables pour les ateliers, usines, entrepôts et bâtiments collectifs." }}
+        </p>
+        <div class="hero-actions">
+          <a href="{% url 'catalog:category_list' %}" class="btn btn-primary">
+            <span>{{ site_settings.hero_cta_primary|default:"Explorer le Catalogue" }}</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+          <a href="{% url 'core:contact' %}" class="btn btn-outline-white">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>{{ site_settings.hero_cta_secondary|default:"Demander un Devis" }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-visual-wrapper">
+        <div class="hero-visual">
+          <img src="{% static 'img/placeholder.svg' %}" alt="Ventilation et extraction industrielle FAN SAN" width="600" height="450" fetchpriority="high" decoding="async">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. NOS PÔLES DE SOLUTIONS (SIMPLE & ÉPURÉ) -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head-title">
+        <span class="section-tag">{{ site_settings.domains_tag|default:"NOS SOLUTIONS" }}</span>
+        <h2>{{ site_settings.domains_title|default:"Ventilation industrielle et matériel électrique de référence" }}</h2>
+        <p>{{ site_settings.domains_subtitle|default:"Deux métiers complémentaires au service de vos installations : la maîtrise des flux d'air et la distribution électrique sécurisée." }}</p>
+      </div>
+      <a href="{% url 'catalog:category_list' %}" class="btn btn-outline btn-small">
+        <span>Toutes les catégories</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+    </div>
+
+    <div class="domains-grid">
+      <!-- Pôle 1 : Ventilation Industrielle -->
+      <div class="domain-box">
+        <div class="domain-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93"></path></svg>
+        </div>
+        <span class="domain-kicker">Fabrication Industrielle</span>
+        <h3>Ventilation &amp; Extraction d'Air</h3>
+        <p>
+          Conception d'extracteurs d'air et de ventilateurs pour renouveler l'air, évacuer la chaleur
+          et assurer une aération constante des ateliers, hangars et locaux professionnels.
+        </p>
+        <ul class="domain-features">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Extracteurs muraux pour usines et hangars</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Caissons d'extraction silencieux</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Turbines et gaines de raccordement</span>
+          </li>
+        </ul>
+        <a href="{% url 'catalog:category_detail' 'ventilation-industrielle-extraction' %}" class="domain-link">
+          <span>Découvrir la gamme Ventilation</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+      </div>
+
+      <!-- Pôle 2 : Matériel Électrique Makel -->
+      <div class="domain-box">
+        <div class="domain-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        </div>
+        <span class="domain-kicker">Gamme Officielle</span>
+        <h3>Matériel Électrique Makel</h3>
+        <p>
+          Distribution officielle d'appareillages électriques basse tension réputés pour leur sécurité,
+          leur simplicité de pose et leur longévité dans les installations tertiaires et industrielles.
+        </p>
+        <ul class="domain-features">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Disjoncteurs modulaires et protections différentielles</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Coffrets et tableaux étanches pour ateliers</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Interrupteurs, prises et commandes certifiées</span>
+          </li>
+        </ul>
+        <a href="{% url 'catalog:category_detail' 'materiel-electrique-makel' %}" class="domain-link">
+          <span>Explorer les produits Makel</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+      </div>
+
+      <!-- Pôle 3 : Désenfumage & Sécurité ERP -->
+      <div class="domain-box">
+        <div class="domain-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <span class="domain-kicker">Sécurité &amp; Normes</span>
+        <h3>Désenfumage &amp; Sécurité Incendie</h3>
+        <p>
+          Tourelles de toiture et solutions d'évacuation des fumées en cas d'urgence, assurant
+          la conformité réglementaire et la protection des personnes dans les bâtiments collectifs.
+        </p>
+        <ul class="domain-features">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Tourelles de toiture à rejet vertical</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Caissons haute température homologués</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Interrupteurs de coupure et commandes de proximité</span>
+          </li>
+        </ul>
+        <a href="{% url 'catalog:category_detail' 'desenfumage-securite-incendie' %}" class="domain-link">
+          <span>Consulter le désenfumage</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. SÉLECTION DE PRODUITS PHARES (MINIMALISTE & MODERNE) -->
+{% if featured_products %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head-title">
+        <span class="section-tag">CATALOGUE</span>
+        <h2>Produits &amp; Équipements Recommandés</h2>
+        <p>Une sélection de nos matériels les plus demandés par les installateurs, électriciens et entreprises en Algérie.</p>
+      </div>
+      <a href="{% url 'catalog:category_list' %}" class="btn btn-outline btn-small">
+        <span>Voir tout le catalogue</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+    </div>
+
+    <div class="products-grid">
+      {% for product in featured_products %}
+      <a href="{{ product.get_absolute_url }}" class="product-card">
+        <div class="product-card-media">
+          {% if product.cover_image %}
+            <img src="{{ product.cover_image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async" width="380" height="260">
+          {% else %}
+            <span class="placeholder">Visuel disponible</span>
+          {% endif %}
+        </div>
+
+        <div class="product-card-body">
+          <span class="product-category-label">{{ product.category.name }}</span>
+          <h3>{{ product.name }}</h3>
+          {% if product.short_description %}
+            <p>{{ product.short_description }}</p>
+          {% else %}
+            <p style="color:var(--steel-light);font-size:0.85rem">Fiche technique en attente</p>
+          {% endif %}
+
+          <div class="product-specs-preview">
+            {% if product.spec_list %}
+              <span class="product-specs-count">{{ product.spec_list|length }} caractéristiques</span>
+            {% else %}
+              <span class="product-specs-count">Gamme officielle</span>
+            {% endif %}
+            <span class="product-card-action">
+              <span>Voir la fiche</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- 4. SECTEURS D'INTERVENTION (4 CARTES CLAIRES) -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head-title">
+        <span class="section-tag">{{ site_settings.apps_tag|default:"DOMAINES D'INTERVENTION" }}</span>
+        <h2>{{ site_settings.apps_title|default:"Des solutions adaptées à chaque activité" }}</h2>
+        <p>{{ site_settings.apps_subtitle|default:"Chaque environnement a ses exigences. Nos équipements sont conçus pour apporter la réponse la plus fiable et durable." }}</p>
+      </div>
+      <a href="{% url 'core:contact' %}" class="btn btn-outline btn-small">
+        <span>Conseil technique</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+    </div>
+
+    <div class="applications-grid">
+      <div class="application-card">
+        <div class="app-card-header">
+          <span class="app-card-tag">{{ site_settings.app_1_tab|default:"Industrie & Ateliers" }}</span>
+          <h3>{{ site_settings.app_1_title|default:"Ventilation d'Ateliers & Hangars Industriels" }}</h3>
+        </div>
+        <p>{{ site_settings.app_1_desc|default:"Renouvellement d'air constant, régulation de la température et évacuation des poussières ou vapeurs pour offrir un cadre sain à vos équipes." }}</p>
+        <div class="app-card-footer">
+          <a href="{% url 'catalog:category_detail' 'ventilation-industrielle-extraction' %}" class="domain-link">
+            <span>Équipements adaptés</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="application-card">
+        <div class="app-card-header">
+          <span class="app-card-tag">{{ site_settings.app_2_tab|default:"Cuisines & CHR" }}</span>
+          <h3>{{ site_settings.app_2_title|default:"Extraction pour Cuisines Professionnelles" }}</h3>
+        </div>
+        <p>{{ site_settings.app_2_desc|default:"Caissons silencieux et hottes d'extraction conçus pour évacuer les buées et les fumées chaudes de cuisson avec une maintenance facilitée." }}</p>
+        <div class="app-card-footer">
+          <a href="{% url 'catalog:category_detail' 'ventilation-industrielle-extraction' %}" class="domain-link">
+            <span>Caissons d'extraction</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="application-card">
+        <div class="app-card-header">
+          <span class="app-card-tag">{{ site_settings.app_3_tab|default:"Bâtiments & ERP" }}</span>
+          <h3>{{ site_settings.app_3_title|default:"Désenfumage & Sécurité des Bâtiments" }}</h3>
+        </div>
+        <p>{{ site_settings.app_3_desc|default:"Tourelles de toiture et dispositifs d'évacuation répondant aux normes de sécurité pour centres commerciaux, hôpitaux et résidences collectives." }}</p>
+        <div class="app-card-footer">
+          <a href="{% url 'catalog:category_detail' 'desenfumage-securite-incendie' %}" class="domain-link">
+            <span>Solutions de désenfumage</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="application-card">
+        <div class="app-card-header">
+          <span class="app-card-tag">{{ site_settings.app_4_tab|default:"Électricité Industrielle" }}</span>
+          <h3>{{ site_settings.app_4_title|default:"Tableaux & Appareillages Électriques Makel" }}</h3>
+        </div>
+        <p>{{ site_settings.app_4_desc|default:"Disjoncteurs, coffrets étanches et accessoires modulaires Makel pour équiper et protéger vos installations électriques en toute sérénité." }}</p>
+        <div class="app-card-footer">
+          <a href="{% url 'catalog:category_detail' 'materiel-electrique-makel' %}" class="domain-link">
+            <span>Gamme électrique Makel</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. ATOUTS & ENGAGEMENTS RÉALISTES -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head-title">
+        <span class="section-tag">{{ site_settings.commitments_tag|default:"ENGAGEMENTS" }}</span>
+        <h2>{{ site_settings.commitments_title|default:"Pourquoi les professionnels choisissent FAN SAN Industrie" }}</h2>
+        <p>{{ site_settings.commitments_subtitle|default:"Une fabrication locale rigoureuse, des produits certifiés et un accompagnement technique réactif à chaque étape de votre projet." }}</p>
+      </div>
+    </div>
+
+    <div class="commitments-grid">
+      <div class="commitment-card">
+        <div class="commitment-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+        </div>
+        <h3>Fabrication Industrielle Locale</h3>
+        <p>Disponibilité directe des équipements et des pièces détachées sans délais excessifs d'importation, avec un engagement constant de réactivité.</p>
+      </div>
+
+      <div class="commitment-card">
+        <div class="commitment-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <h3>Robustesse &amp; Matériaux Contrôlés</h3>
+        <p>Tôles d'acier galvanisé, équilibrage soigné des hélices et moteurs fiables pour garantir un fonctionnement durable en milieu exigeant.</p>
+      </div>
+
+      <div class="commitment-card">
+        <div class="commitment-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        </div>
+        <h3>Gamme Officielle Makel</h3>
+        <p>Partenaire agréé garantissant l'authenticité et les certifications internationales de l'ensemble du matériel électrique modulaire.</p>
+      </div>
+
+      <div class="commitment-card">
+        <div class="commitment-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        </div>
+        <h3>Conseil &amp; Devis sous 48h</h3>
+        <p>Nos équipes techniques vous guident dans le choix des puissances et des diamètres pour une installation dimensionnée au juste coût.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. PARTENAIRES & CLIENTS -->
+{% if partners %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-head-title">
+        <span class="section-tag">RÉSEAU NATIONAL</span>
+        <h2>Ils font confiance aux équipements FAN SAN Industrie</h2>
+        <p>Distributeurs agréés, bureaux d'études et installateurs à travers toute l'Algérie.</p>
+      </div>
+      <a href="{% url 'partners:partner_list' %}" class="btn btn-outline btn-small">
+        <span>Voir tout le réseau</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+    </div>
+
+    <div class="partners-strip">
+      {% for partner in partners %}
+      <div class="partner-tile">
+        {% if partner.logo %}
+          <img src="{{ partner.logo.url }}" alt="{{ partner.name }}" loading="lazy" decoding="async">
+        {% else %}
+          <strong>{{ partner.name }}</strong>
+        {% endif %}
+        <span class="loc">{{ partner.city }}{% if partner.city %}, {% endif %}{{ partner.country }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- 7. BANDEAU DEVIS SIMPLE & CHALEUREUX -->
+<div class="cta-band">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="cta-copy">
+        <h2>{{ site_settings.cta_title|default:"Un projet d'aération ou d'installation électrique ?" }}</h2>
+        <p>{{ site_settings.cta_subtitle|default:"Nos techniciens vous conseillent sur le matériel adapté à vos locaux. Devis clair et chiffrage rapide sous 24 à 48h." }}</p>
+      </div>
+      <div class="cta-actions">
+        <a href="{% url 'core:contact' %}" class="btn btn-primary">
+          <span>{{ site_settings.cta_btn_text|default:"Demander un Devis Gratuit" }}</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+        {% if site_settings.phone %}
+        <a href="tel:{{ site_settings.phone }}" class="btn btn-outline-white">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          <span>{{ site_settings.phone }}</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

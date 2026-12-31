@@ -1,0 +1,269 @@
+{% extends "panel/base.html" %}
+{% block title %}Réseau Partenaires — Direction FAN SAN{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:22px">
+  <div>
+    <p class="kicker">IMPLANTATION COMMERCIALE &amp; DISTRIBUTION</p>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:4px">Réseau Partenaires ({{ counts.all }})</h1>
+    <p class="muted" style="margin:0;font-size:0.94rem">
+      Gérez les distributeurs agréés, installateurs CVC/électricité, fournisseurs et clients grands comptes.
+    </p>
+  </div>
+  <a href="https://fansan-industrie.com/partenaires/" target="_blank" class="btn ghost">
+    <span>Voir la page Partenaires</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+  </a>
+</div>
+
+<!-- Compteurs KPI Réseau -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(175px, 1fr));gap:14px;margin-bottom:24px">
+  <div class="kpi-card orange">
+    <span class="mono muted" style="font-size:0.72rem;font-weight:700">TOTAL RÉSEAU</span>
+    <div style="font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin-top:4px">{{ counts.all }}</div>
+  </div>
+  <div class="kpi-card ink">
+    <span class="mono muted" style="font-size:0.72rem;font-weight:700">DISTRIBUTEURS</span>
+    <div style="font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin-top:4px;color:var(--orange)">{{ counts.distributeur }}</div>
+  </div>
+  <div class="kpi-card blue">
+    <span class="mono muted" style="font-size:0.72rem;font-weight:700">INSTALLATEURS</span>
+    <div style="font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin-top:4px;color:var(--blue)">{{ counts.installateur }}</div>
+  </div>
+  <div class="kpi-card emerald">
+    <span class="mono muted" style="font-size:0.72rem;font-weight:700">CLIENTS GRANDS COMPTES</span>
+    <div style="font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin-top:4px;color:var(--emerald)">{{ counts.client }}</div>
+  </div>
+</div>
+
+<!-- Formulaire d'ajout de partenaire -->
+<div class="panel-card panel-card-accent" style="margin-bottom:28px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+    <div style="width:34px;height:34px;border-radius:8px;background:var(--emerald-soft);color:var(--emerald);display:flex;align-items:center;justify-content:center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+    </div>
+    <h2 style="font-size:1.2rem;margin:0">Ajouter un Partenaire, Distributeur ou Client</h2>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="stack" style="gap:16px">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create">
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px">
+      <div class="field">
+        <label>Nom de l'organisme / société *</label>
+        <input type="text" name="name" required placeholder="Ex : Distributeur Régional Ouest">
+      </div>
+      <div class="field">
+        <label>Type de partenaire *</label>
+        <select name="category" style="font-weight:700">
+          {% for code, label in partner_choices %}
+          <option value="{{ code }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Ville</label>
+        <input type="text" name="city" placeholder="Ex : Alger, Oran, Constantine, Sétif...">
+      </div>
+      <div class="field">
+        <label>Pays</label>
+        <input type="text" name="country" value="Algérie">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px">
+      <div class="field">
+        <label>Description courte / Spécialité</label>
+        <input type="text" name="description" maxlength="240" placeholder="Ex : Distribution matériel électrique Makel & ventilation">
+      </div>
+      <div class="field">
+        <label>Site web (optionnel)</label>
+        <input type="url" name="website" placeholder="https://...">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;background:var(--paper);padding:14px;border-radius:8px;border:1px solid var(--line);align-items:center">
+      <div class="field">
+        <label>Logo du partenaire (optionnel)</label>
+        <input type="file" name="logo" accept="image/*" style="font-size:0.84rem">
+      </div>
+      <div class="field">
+        <label>Ordre d'affichage</label>
+        <input type="number" name="order" value="{{ counts.all|add:1 }}" min="0">
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;padding-top:16px">
+        <input type="checkbox" name="is_active" checked style="width:18px;height:18px;accent-color:var(--orange)">
+        <span>Visible sur le site public</span>
+      </label>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end">
+      <button type="submit" class="btn accent">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        <span>Enregistrer le Partenaire</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Onglets de filtre -->
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+  <a href="{% url 'panel_partners' %}" class="btn small {% if not cat_filter %}accent{% else %}ghost{% endif %}">Tous ({{ counts.all }})</a>
+  <a href="?type=distributeur" class="btn small {% if cat_filter == 'distributeur' %}accent{% else %}ghost{% endif %}">Distributeurs ({{ counts.distributeur }})</a>
+  <a href="?type=installateur" class="btn small {% if cat_filter == 'installateur' %}accent{% else %}ghost{% endif %}">Installateurs ({{ counts.installateur }})</a>
+  <a href="?type=fournisseur" class="btn small {% if cat_filter == 'fournisseur' %}accent{% else %}ghost{% endif %}">Fournisseurs ({{ counts.fournisseur }})</a>
+  <a href="?type=client" class="btn small {% if cat_filter == 'client' %}accent{% else %}ghost{% endif %}">Clients grands comptes ({{ counts.client }})</a>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:55px">#</th>
+        <th>Partenaire &amp; Description</th>
+        <th>Type</th>
+        <th>Localisation</th>
+        <th>Statut</th>
+        <th style="text-align:right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in partners %}
+      <tr>
+        <td class="mono muted" style="font-weight:700">#{{ p.order }}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:12px">
+            {% if p.logo %}
+              <img src="{{ p.logo.url }}" alt="{{ p.name }}" style="height:34px;width:54px;object-fit:contain;border:1px solid var(--line);border-radius:4px;padding:2px;background:var(--white)">
+            {% endif %}
+            <div>
+              <div style="font-weight:800;color:var(--ink)">{{ p.name }}</div>
+              <div class="muted" style="font-size:0.82rem">{{ p.description|default:"Partenaire officiel FAN SAN Industrie" }}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="tag orange">{{ p.get_category_display }}</span></td>
+        <td class="mono" style="font-size:0.82rem">{{ p.city|default:"Algérie" }}, {{ p.country }}</td>
+        <td>
+          {% if p.is_active %}
+            <span class="tag ok">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Visible</span>
+            </span>
+          {% else %}
+            <span class="tag danger">Masqué</span>
+          {% endif %}
+        </td>
+        <td style="text-align:right">
+          <div style="display:inline-flex;gap:6px">
+            <button type="button" class="btn ghost small" onclick="openPartnerModal('{{ p.id }}', '{{ p.name|escapejs }}', '{{ p.category }}', '{{ p.city|escapejs }}', '{{ p.country|escapejs }}', '{{ p.website|escapejs }}', '{{ p.description|escapejs }}', '{{ p.order }}')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>Modifier</span>
+            </button>
+            <form method="post" style="margin:0">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="id" value="{{ p.id }}">
+              <button type="submit" class="btn ghost small">{% if p.is_active %}Masquer{% else %}Activer{% endif %}</button>
+            </form>
+            <form method="post" style="margin:0" onsubmit="return confirm('Supprimer « {{ p.name|escapejs }} » ?');">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="{{ p.id }}">
+              <button type="submit" class="btn danger small" title="Supprimer">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" style="padding:32px;text-align:center;color:var(--steel)">Aucun partenaire enregistré dans cette catégorie.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal Modification Partenaire -->
+<div id="partner-modal" style="display:none;position:fixed;inset:0;background:rgba(31,34,38,0.68);z-index:999;backdrop-filter:blur(4px);padding:16px;align-items:center;justify-content:center;overflow-y:auto">
+  <div class="panel-card panel-card-accent" style="max-width:580px;width:100%;margin:auto;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--orange)"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        <h3 style="font-size:1.2rem;margin:0">Modifier le Partenaire</h3>
+      </div>
+      <button type="button" onclick="document.getElementById('partner-modal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer">&times;</button>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="stack" style="gap:14px">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update">
+      <input type="hidden" id="edit-p-id" name="id" value="">
+      <input type="hidden" name="is_active" value="on">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:14px">
+        <div class="field">
+          <label>Nom *</label>
+          <input type="text" id="edit-p-name" name="name" required>
+        </div>
+        <div class="field">
+          <label>Type</label>
+          <select id="edit-p-cat" name="category">
+            {% for code, label in partner_choices %}
+            <option value="{{ code }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:14px">
+        <div class="field">
+          <label>Ville</label>
+          <input type="text" id="edit-p-city" name="city">
+        </div>
+        <div class="field">
+          <label>Pays</label>
+          <input type="text" id="edit-p-country" name="country">
+        </div>
+        <div class="field">
+          <label>Ordre</label>
+          <input type="number" id="edit-p-order" name="order">
+        </div>
+      </div>
+      <div class="field">
+        <label>Description courte</label>
+        <input type="text" id="edit-p-desc" name="description" maxlength="240">
+      </div>
+      <div class="field">
+        <label>Site web</label>
+        <input type="url" id="edit-p-web" name="website">
+      </div>
+      <div class="field">
+        <label>Remplacer le logo (optionnel)</label>
+        <input type="file" name="logo" accept="image/*" style="font-size:0.84rem">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid var(--line)">
+        <button type="button" onclick="document.getElementById('partner-modal').style.display='none'" class="btn ghost">Annuler</button>
+        <button type="submit" class="btn accent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Enregistrer</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openPartnerModal(id, name, cat, city, country, web, desc, order) {
+  document.getElementById('edit-p-id').value = id;
+  document.getElementById('edit-p-name').value = name;
+  document.getElementById('edit-p-cat').value = cat;
+  document.getElementById('edit-p-city').value = city;
+  document.getElementById('edit-p-country').value = country;
+  document.getElementById('edit-p-web').value = web;
+  document.getElementById('edit-p-desc').value = desc;
+  document.getElementById('edit-p-order').value = order;
+  document.getElementById('partner-modal').style.display = 'flex';
+}
+</script>
+{% endblock %}

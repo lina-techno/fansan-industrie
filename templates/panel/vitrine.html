@@ -1,0 +1,124 @@
+{% extends "panel/base.html" %}
+{% block title %}Sélection Vitrine Accueil — Direction FAN SAN{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+  <div>
+    <p class="kicker">MISE EN AVANT PAGE D'ACCUEIL</p>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:4px">Sélection Vitrine ({{ featured_products|length }} produit(s))</h1>
+    <p class="muted" style="margin:0;font-size:0.94rem">
+      Choisissez en un clic les équipements phares affichés dans la section « Produits mis en avant » de la page d'accueil FAN SAN.
+    </p>
+  </div>
+  <div style="display:flex;gap:10px">
+    <a href="https://fansan-industrie.com/" target="_blank" class="btn ghost">
+      <span>Voir la page d'accueil</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+    </a>
+    <a href="{% url 'panel_product_create' %}" class="btn accent">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span>Nouveau Produit</span>
+    </a>
+  </div>
+</div>
+
+<!-- Grille des Produits Actuellement en Vitrine -->
+<div class="panel-card panel-card-accent" style="margin-bottom:28px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="width:32px;height:32px;border-radius:6px;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+      </div>
+      <h2 style="font-size:1.2rem;margin:0">Équipements actuellement en Vitrine Accueil ({{ featured_products|length }})</h2>
+    </div>
+    <span class="mono muted" style="font-size:0.78rem">Jusqu'à 6-8 produits affichés sur l'accueil</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));gap:18px">
+    {% for p in featured_products %}
+    <div style="border:2px solid var(--orange);border-radius:10px;background:var(--white);overflow:hidden;display:flex;flex-direction:column">
+      <div style="height:150px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative">
+        {% if p.cover_image %}
+          <img src="{{ p.cover_image.url }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:cover">
+        {% else %}
+          <span class="mono muted" style="font-size:0.78rem">Visuel à venir</span>
+        {% endif %}
+        <span class="tag orange" style="position:absolute;top:10px;right:10px">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <span>En Vitrine</span>
+        </span>
+      </div>
+      <div style="padding:16px;display:flex;flex-direction:column;flex:1;justify-content:space-between;gap:12px">
+        <div>
+          <span class="mono" style="font-size:0.72rem;color:var(--orange)">{{ p.category.name }}</span>
+          <h3 style="font-size:1.05rem;margin-top:3px">{{ p.name }}</h3>
+        </div>
+        <div style="display:flex;gap:8px">
+          <form method="post" style="flex:1;margin:0">
+            {% csrf_token %}
+            <input type="hidden" name="product_id" value="{{ p.id }}">
+            <button type="submit" class="btn ghost small" style="width:100%">Retirer de la vitrine</button>
+          </form>
+          <a href="{% url 'panel_product_edit' p.slug %}" class="btn accent small" title="Modifier">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p class="muted">Aucun produit n'est actuellement sélectionné pour la vitrine d'accueil.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Liste Complète pour Activer / Désactiver en Vitrine -->
+<div class="table-wrap">
+  <div style="padding:16px 20px;border-bottom:1px solid var(--line)">
+    <h3 style="font-size:1.1rem">Tous les Produits du Catalogue — Gestion Rapide de la Vitrine</h3>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Produit</th>
+        <th>Catégorie</th>
+        <th>Marque</th>
+        <th>Statut Vitrine</th>
+        <th style="text-align:right">Action Rapide</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td><strong>{{ p.name }}</strong></td>
+        <td><span class="tag">{{ p.category.name }}</span></td>
+        <td>{{ p.brand.name|default:"FAN SAN" }}</td>
+        <td>
+          {% if p.is_featured %}
+            <span class="tag orange">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span>Affiché sur l'accueil</span>
+            </span>
+          {% else %}
+            <span class="tag">Standard (Catalogue)</span>
+          {% endif %}
+        </td>
+        <td style="text-align:right">
+          <form method="post" style="margin:0">
+            {% csrf_token %}
+            <input type="hidden" name="product_id" value="{{ p.id }}">
+            {% if p.is_featured %}
+              <button type="submit" class="btn ghost small">Retirer de l'accueil</button>
+            {% else %}
+              <button type="submit" class="btn accent small">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <span>Mettre en vitrine</span>
+              </button>
+            {% endif %}
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

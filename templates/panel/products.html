@@ -1,0 +1,414 @@
+{% extends "panel/base.html" %}
+{% block title %}Catalogue Produits ({{ total_count }}) — Direction FAN SAN{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:22px">
+  <div>
+    <p class="kicker">GESTION DU CATALOGUE INDUSTRIEL</p>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:4px">Catalogue Produits ({{ total_count }})</h1>
+    <p class="muted" style="margin:0;font-size:0.92rem">
+      Gérez vos extracteurs d'air, turbines de ventilation et appareillages électriques Makel.
+    </p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a href="{% url 'panel_vitrine' %}" class="btn ghost">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+      <span>Sélection Vitrine ({{ featured_count }})</span>
+    </a>
+    <a href="{% url 'panel_categories' %}" class="btn ghost">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+      <span>Catégories</span>
+    </a>
+    <a href="{% url 'panel_product_create' %}" class="btn accent">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span>Nouveau Produit</span>
+    </a>
+  </div>
+</div>
+
+<!-- Barre de Recherche & Filtres -->
+<div class="panel-card" style="padding:16px 20px;margin-bottom:22px">
+  <form method="get" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1 1 240px">
+      <input type="text" name="q" value="{{ q }}" placeholder="Rechercher par nom, référence, caractéristique technique...">
+    </div>
+    <div style="min-width:200px">
+      <select name="category" onchange="this.form.submit()">
+        <option value="">Toutes les catégories</option>
+        {% for c in categories %}
+        <option value="{{ c.slug }}" {% if cat_slug == c.slug %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="min-width:160px">
+      <select name="brand" onchange="this.form.submit()">
+        <option value="">Toutes les marques</option>
+        {% for b in brands %}
+        <option value="{{ b.slug }}" {% if brand_slug == b.slug %}selected{% endif %}>{{ b.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="min-width:160px">
+      <select name="status" onchange="this.form.submit()">
+        <option value="">Tous les statuts</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Actifs uniquement</option>
+        <option value="featured" {% if status_filter == 'featured' %}selected{% endif %}>En Vitrine (Accueil)</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Masqués / Désactivés</option>
+      </select>
+    </div>
+    <button type="submit" class="btn dark">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>Filtrer</span>
+    </button>
+    {% if q or cat_slug or brand_slug or status_filter %}
+    <a href="{% url 'panel_products' %}" class="btn ghost">Réinitialiser</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Tableau des Produits -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:70px">Photo</th>
+        <th>Produit &amp; Description</th>
+        <th>Catégorie &amp; Marque</th>
+        <th>Réf / Spécifications</th>
+        <th>Statut &amp; Vitrine</th>
+        <th style="text-align:right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>
+          <div class="prod-thumb-container" onclick="openPhotoModal('{{ p.id }}', '{{ p.name|escapejs }}', '{% if p.cover_image %}{{ p.cover_image.url }}{% endif %}')" title="Cliquer pour changer ou remplacer la photo de « {{ p.name }} »">
+            {% if p.cover_image %}
+              <img src="{{ p.cover_image.url }}" alt="{{ p.name }}" style="width:56px;height:56px;object-fit:cover;border-radius:7px;border:1px solid var(--line);display:block">
+              <div class="prod-thumb-hover">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              </div>
+            {% else %}
+              <div style="width:56px;height:56px;border-radius:7px;border:1px dashed var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.68rem;color:var(--steel-light);cursor:pointer">
+                + PHOTO
+              </div>
+            {% endif %}
+          </div>
+        </td>
+        <td>
+          <div style="font-weight:800;font-size:0.98rem;color:var(--ink)">
+            <a href="{% url 'panel_product_edit' p.slug %}" style="color:inherit">{{ p.name }}</a>
+          </div>
+          <div class="muted" style="font-size:0.82rem;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+            {{ p.short_description|default:"Fabrication SARL FAN SAN Industrie." }}
+          </div>
+        </td>
+        <td>
+          <div><span class="tag">{{ p.category.name }}</span></div>
+          {% if p.brand %}
+            <div style="margin-top:4px"><span class="tag orange">Marque : {{ p.brand.name }}</span></div>
+          {% endif %}
+        </td>
+        <td class="mono" style="font-size:0.8rem">
+          <div><strong>{{ p.reference|default:"—" }}</strong></div>
+          <div class="muted" style="font-size:0.74rem">{{ p.spec_list|length }} caract. &bull; {{ p.gallery_images.count }} photo(s)</div>
+        </td>
+        <td>
+          <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">
+            <!-- Toggle Active -->
+            <form method="post" style="margin:0">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="toggle_active">
+              <input type="hidden" name="product_id" value="{{ p.id }}">
+              <button type="submit" class="tag {% if p.is_active %}ok{% else %}danger{% endif %}" style="cursor:pointer;border:1px solid" title="Cliquer pour activer/masquer">
+                {% if p.is_active %}
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span>Actif sur le site</span>
+                {% else %}
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <span>Masqué</span>
+                {% endif %}
+              </button>
+            </form>
+            <!-- Toggle Vitrine -->
+            <form method="post" style="margin:0">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="toggle_featured">
+              <input type="hidden" name="product_id" value="{{ p.id }}">
+              <button type="submit" class="tag {% if p.is_featured %}orange{% endif %}" style="cursor:pointer;border:1px solid" title="Cliquer pour ajouter/retirer de la page d'accueil">
+                {% if p.is_featured %}
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                  <span>En Vitrine Accueil</span>
+                {% else %}
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                  <span>Mettre en vitrine</span>
+                {% endif %}
+              </button>
+            </form>
+          </div>
+        </td>
+        <td style="text-align:right">
+          <div style="display:inline-flex;gap:6px;align-items:center">
+            <a href="https://fansan-industrie.com/catalogue/produit/{{ p.slug }}/" target="_blank" class="btn ghost small" title="Voir sur le site public">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+            <button type="button" class="btn ghost small" onclick="openPhotoModal('{{ p.id }}', '{{ p.name|escapejs }}', '{% if p.cover_image %}{{ p.cover_image.url }}{% endif %}')" title="Changer la photo principale">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            </button>
+            <a href="{% url 'panel_product_edit' p.slug %}" class="btn accent small" title="Modifier le produit">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>Modifier</span>
+            </a>
+            <form method="post" style="margin:0" onsubmit="return confirm('Supprimer définitivement le produit « {{ p.name|escapejs }} » ?');">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="product_id" value="{{ p.id }}">
+              <button type="submit" class="btn danger small" title="Supprimer">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" style="padding:40px;text-align:center;color:var(--steel)">
+          Aucun produit ne correspond à votre recherche.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding:12px 18px;background:var(--white);border:1px solid var(--line);border-radius:8px;flex-wrap:wrap;gap:12px">
+  <div style="font-size:0.86rem;color:var(--steel)">
+    Affichage de <strong>{{ page_obj.start_index }}</strong> à <strong>{{ page_obj.end_index }}</strong> sur <strong>{{ total_count }}</strong> produits
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-family:var(--font-mono);font-size:0.86rem">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if cat_slug %}&category={{ cat_slug }}{% endif %}{% if brand_slug %}&brand={{ brand_slug }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn ghost small">&larr; Précédent</a>
+    {% endif %}
+    {% for p in elided_pages %}
+      {% if p == page_obj.paginator.ELLIPSIS %}
+        <span style="padding:6px 10px;color:var(--steel-light)">{{ p }}</span>
+      {% elif p == page_obj.number %}
+        <span class="btn small" style="background:var(--orange);color:#fff;border-color:var(--orange);font-weight:700">{{ p }}</span>
+      {% else %}
+        <a href="?page={{ p }}{% if q %}&q={{ q }}{% endif %}{% if cat_slug %}&category={{ cat_slug }}{% endif %}{% if brand_slug %}&brand={{ brand_slug }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn ghost small">{{ p }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if cat_slug %}&category={{ cat_slug }}{% endif %}{% if brand_slug %}&brand={{ brand_slug }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn ghost small">Suivant &rarr;</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Quick Photo Modal -->
+<div id="photo-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--white);width:100%;max-width:540px;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,0.25);overflow:hidden;border:1px solid var(--line);animation:modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--paper)">
+      <div style="font-weight:700;font-size:1.02rem;color:var(--ink);display:flex;align-items:center;gap:8px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        <span>Modifier la photo du produit</span>
+      </div>
+      <button type="button" onclick="closePhotoModal()" style="background:none;border:none;cursor:pointer;color:var(--steel);padding:4px;border-radius:4px" title="Fermer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="modal-photo-form" style="padding:20px;margin:0">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_photo">
+      <input type="hidden" name="product_id" id="modal-product-id" value="">
+      <input type="hidden" name="cms_media_id" id="modal-cms-media-id" value="">
+
+      <div style="margin-bottom:16px">
+        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--steel);margin-bottom:4px">Produit</div>
+        <div id="modal-product-name" style="font-weight:700;color:var(--ink);font-size:1rem"></div>
+      </div>
+
+      <div style="display:flex;gap:18px;align-items:center;margin-bottom:18px;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px">
+        <div style="width:90px;height:90px;border-radius:8px;border:1px solid var(--line);background:#fff;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative">
+          <img id="modal-preview-img" src="" alt="Aperçu" style="width:100%;height:100%;object-fit:cover;display:none">
+          <div id="modal-empty-state" style="color:var(--steel-light);font-size:0.75rem;text-align:center;padding:8px;font-family:var(--font-mono)">
+            Aucune image
+          </div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:0.86rem;font-weight:600;color:var(--ink);margin-bottom:6px">Sélectionner une nouvelle image :</div>
+          <label class="btn small" style="background:var(--white);border:1px solid var(--line);cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span>Parcourir...</span>
+            <input type="file" name="cover_image" id="modal-file-input" accept="image/*" style="display:none" onchange="previewModalFile(event)">
+          </label>
+          <div id="modal-file-name" style="font-size:0.78rem;color:var(--steel);margin-top:6px;word-break:break-all"></div>
+        </div>
+      </div>
+
+      {% if cms_medias %}
+      <div style="margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <label style="font-size:0.82rem;font-weight:600;color:var(--ink)">Ou choisir depuis la Médiathèque :</label>
+          <a href="{% url 'panel_cms_media' %}" target="_blank" style="font-size:0.75rem;color:var(--orange);text-decoration:none">Médiathèque &rarr;</a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(52px, 1fr));gap:6px;max-height:120px;overflow-y:auto;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:8px">
+          {% for m in cms_medias %}
+          <div class="modal-cms-item" data-id="{{ m.id }}" data-url="{{ m.file.url }}" onclick="selectModalCmsMedia('{{ m.id }}', '{{ m.file.url }}')" title="{{ m.title|default:m.file.name }}" style="cursor:pointer;aspect-ratio:1;border-radius:6px;overflow:hidden;border:2px solid transparent;background:#fff;transition:all 0.15s">
+            <img src="{{ m.file.url }}" alt="{{ m.title }}" style="width:100%;height:100%;object-fit:cover;display:block">
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.82rem;color:var(--danger)">
+          <input type="checkbox" name="remove_photo" id="modal-remove-photo" value="1" onchange="handleModalRemove(this)">
+          <span>Retirer la photo</span>
+        </label>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn ghost small" onclick="closePhotoModal()">Annuler</button>
+          <button type="submit" class="btn orange small">Enregistrer</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.prod-thumb-container {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  cursor: pointer;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.prod-thumb-hover {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  border-radius: 7px;
+}
+.prod-thumb-container:hover .prod-thumb-hover {
+  opacity: 1;
+}
+.modal-cms-item:hover {
+  border-color: var(--orange) !important;
+  transform: scale(1.04);
+}
+.modal-cms-item.selected {
+  border-color: var(--orange) !important;
+  box-shadow: 0 0 0 2px rgba(242, 92, 19, 0.4);
+}
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+</style>
+
+<script>
+function openPhotoModal(id, name, currentUrl) {
+  document.getElementById('modal-product-id').value = id;
+  document.getElementById('modal-product-name').textContent = name;
+  document.getElementById('modal-cms-media-id').value = '';
+  document.getElementById('modal-file-input').value = '';
+  document.getElementById('modal-file-name').textContent = '';
+  document.getElementById('modal-remove-photo').checked = false;
+
+  var previewImg = document.getElementById('modal-preview-img');
+  var emptyState = document.getElementById('modal-empty-state');
+  if (currentUrl) {
+    previewImg.src = currentUrl;
+    previewImg.style.display = 'block';
+    emptyState.style.display = 'none';
+  } else {
+    previewImg.src = '';
+    previewImg.style.display = 'none';
+    emptyState.style.display = 'block';
+  }
+
+  document.querySelectorAll('.modal-cms-item').forEach(function(el) {
+    el.classList.remove('selected');
+  });
+
+  var modal = document.getElementById('photo-modal');
+  modal.style.display = 'flex';
+}
+
+function closePhotoModal() {
+  document.getElementById('photo-modal').style.display = 'none';
+}
+
+function previewModalFile(e) {
+  var file = e.target.files[0];
+  if (file) {
+    document.getElementById('modal-file-name').textContent = file.name;
+    document.getElementById('modal-cms-media-id').value = '';
+    document.querySelectorAll('.modal-cms-item').forEach(function(el) {
+      el.classList.remove('selected');
+    });
+    document.getElementById('modal-remove-photo').checked = false;
+
+    var reader = new FileReader();
+    reader.onload = function(evt) {
+      var previewImg = document.getElementById('modal-preview-img');
+      previewImg.src = evt.target.result;
+      previewImg.style.display = 'block';
+      document.getElementById('modal-empty-state').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function selectModalCmsMedia(id, url) {
+  document.getElementById('modal-cms-media-id').value = id;
+  document.getElementById('modal-file-input').value = '';
+  document.getElementById('modal-file-name').textContent = 'Image Médiathèque';
+  document.getElementById('modal-remove-photo').checked = false;
+
+  var previewImg = document.getElementById('modal-preview-img');
+  previewImg.src = url;
+  previewImg.style.display = 'block';
+  document.getElementById('modal-empty-state').style.display = 'none';
+
+  document.querySelectorAll('.modal-cms-item').forEach(function(el) {
+    if (el.getAttribute('data-id') === String(id)) {
+      el.classList.add('selected');
+    } else {
+      el.classList.remove('selected');
+    }
+  });
+}
+
+function handleModalRemove(cb) {
+  if (cb.checked) {
+    document.getElementById('modal-preview-img').style.display = 'none';
+    document.getElementById('modal-empty-state').style.display = 'block';
+    document.getElementById('modal-file-input').value = '';
+    document.getElementById('modal-file-name').textContent = '(L'image sera retirée)';
+    document.getElementById('modal-cms-media-id').value = '';
+    document.querySelectorAll('.modal-cms-item').forEach(function(el) {
+      el.classList.remove('selected');
+    });
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closePhotoModal();
+});
+document.getElementById('photo-modal')?.addEventListener('click', function(e) {
+  if (e.target === this) closePhotoModal();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} — {{ site_settings.company_name }}{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:site_settings.intro_text }}{% endblock %}
+
+{% block extra_head %}
+<style>
+  {{ page.css_content|safe }}
+</style>
+{% endblock %}
+
+{% block content %}
+  {% if not page.is_published %}
+  <div style="background:#FEF3C7;border-bottom:1px solid #FCD34D;color:#92400E;padding:10px 0;font-size:0.86rem;font-weight:700">
+    <div class="container">
+      MODE PRÉVISUALISATION BROUILLON — Cette page CMS est uniquement visible par les administrateurs connectés.
+    </div>
+  </div>
+  {% endif %}
+  <div class="cms-page-wrapper">
+    {{ page.html_content|safe }}
+  </div>
+{% endblock %}
+

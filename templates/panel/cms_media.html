@@ -1,0 +1,89 @@
+{% extends "panel/base.html" %}
+{% block title %}Médiathèque CMS — Direction FAN SAN{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+  <div>
+    <p class="kicker">GESTIONNAIRE DE FICHIERS &amp; VISUELS</p>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:4px">Médiathèque CMS ({{ medias|length }})</h1>
+    <p class="muted" style="margin:0;font-size:0.94rem">
+      Tous les visuels téléversés ici sont automatiquement disponibles dans l'Asset Manager du constructeur GrapesJS.
+    </p>
+  </div>
+  <a href="{% url 'panel_home' %}" class="btn ghost">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+    <span>Retour Tableau de bord</span>
+  </a>
+</div>
+
+<!-- Formulaire d'upload -->
+<div class="panel-card panel-card-accent" style="margin-bottom:28px">
+  <h2 style="font-size:1.15rem;margin-bottom:14px;display:flex;align-items:center;gap:8px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--orange)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+    <span>Ajouter une nouvelle image à la médiathèque</span>
+  </h2>
+  <form method="post" enctype="multipart/form-data" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;align-items:end">
+    {% csrf_token %}
+    <div class="field">
+      <label>Titre / Légende (optionnel)</label>
+      <input type="text" name="title" placeholder="Ex : Atelier de montage">
+    </div>
+    <div class="field">
+      <label>Fichier Image (PNG, JPG, WebP) *</label>
+      <input type="file" name="file" accept="image/*" required style="padding:7px">
+    </div>
+    <div>
+      <button type="submit" class="btn accent" style="width:100%">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        <span>Téléverser</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Grille des images -->
+<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));gap:18px">
+  {% for m in medias %}
+  <div class="panel-card" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+    <div style="height:160px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <img src="{{ m.file.url }}" alt="{{ m.title }}" style="width:100%;height:100%;object-fit:cover">
+    </div>
+    <div style="padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;justify-content:space-between">
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="{{ m.title }}">{{ m.title }}</div>
+        <div class="mono muted" style="font-size:0.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">{{ m.file.url }}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" onclick="copyUrl('{{ m.file.url }}', this)" class="btn ghost small" style="flex:1">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>Copier URL</span>
+        </button>
+        <form method="post" action="{% url 'panel_cms_delete_asset' m.pk %}" style="margin:0" onsubmit="return confirm('Supprimer ce visuel ?')">
+          {% csrf_token %}
+          <button type="submit" class="btn ghost small" style="color:var(--danger)" title="Supprimer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="panel-card" style="grid-column:1 / -1;text-align:center;padding:42px 20px">
+    <p class="muted" style="margin:0">Aucune image personnalisée dans la médiathèque CMS pour l'instant.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+  function copyUrl(url, btn) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function() {
+        var orig = btn.innerHTML;
+        btn.innerHTML = '<span>Copié !</span>';
+        setTimeout(function() { btn.innerHTML = orig; }, 1600);
+      });
+    }
+  }
+</script>
+{% endblock %}
+

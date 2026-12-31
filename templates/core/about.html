@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}À Propos & Savoir-Faire Industriel — SARL FAN SAN Industrie{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <nav class="crumbs">
+      <a href="{% url 'core:home' %}">Accueil</a>
+      <span>/</span>
+      <span class="current">À propos de FAN SAN Industrie</span>
+    </nav>
+
+    <div style="max-width:820px;margin-bottom:3.5rem">
+      <span class="section-tag">{{ site_settings.about_tag|default:"SAVOIR-FAIRE INDUSTRIEL ALGÉRIEN" }}</span>
+      <h1>{{ site_settings.about_title|default:"Une ingénierie de pointe au service de l'air et de l'énergie" }}</h1>
+      <p class="lede">
+        {{ site_settings.about_lead|default:"SARL FAN SAN Industrie s'est imposée comme un acteur de référence dans la conception aéraulique, l'assemblage d'équipements de ventilation et la distribution d'appareillages électriques de protection sous licence officielle Makel en Algérie." }}
+      </p>
+    </div>
+
+    <!-- Grille Piliers Industriels -->
+    <div class="domains-grid" style="margin-bottom:4rem">
+      <div class="domain-box">
+        <span class="domain-kicker">Aéraulique &amp; Ventilation</span>
+        <h3>Conception &amp; Fabrication Locale</h3>
+        <p>
+          Nos ateliers sont équipés pour concevoir, assembler et équilibrer dynamiquement
+          des extracteurs d'air et caissons de ventilation fiables et performants.
+        </p>
+        <ul class="domain-features">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Équilibrage soigné pour fonctionnement silencieux</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Finitions anticorrosion durables</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Contrôle qualité systématique avant livraison</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="domain-box">
+        <span class="domain-kicker" style="color:var(--blue)">Partenariat Officiel</span>
+        <h3>Matériel Électrique Makel</h3>
+        <p>
+          Partenaire direct de la marque reconnue Makel, nous distribuons des appareillages
+          électriques modulaires sûrs et certifiés pour protéger vos départs de puissance.
+        </p>
+        <ul class="domain-features">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--blue)"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Disjoncteurs et protections différentielles certifiées</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--blue)"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Coffrets et tableaux étanches pour milieu industriel</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--blue)"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Garantie fabricant d'origine</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="domain-box">
+        <span class="domain-kicker" style="color:var(--emerald)">Support &amp; Stock</span>
+        <h3>Accompagnement Technique &amp; SAV</h3>
+        <p>
+          Notre bureau d'études vous assiste dans le calcul et le choix des modèles les plus adaptés
+          à votre configuration avec un stock d'équipements disponible en Algérie.
+        </p>
+        <ul class="domain-features">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--emerald)"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Dimensionnement sur mesure selon vos plans</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--emerald)"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Stock de pièces et équipements disponibles</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--emerald)"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Conseil et réponse rapide sous 48 heures</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section Présentation Équipe & Installation -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="about-showcase-grid">
+      <div style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow-md)">
+        <img src="{% static 'img/placeholder.svg' %}" alt="Techniciens FAN SAN Industrie sur site" loading="lazy" decoding="async" width="600" height="400" style="width:100%;height:auto;display:block">
+      </div>
+      <div>
+        <span class="section-tag">SUR SITE ET EN USINE</span>
+        <h2>{{ site_settings.about_team_title|default:"Une équipe d'experts dédiée à la fiabilité de vos installations" }}</h2>
+        <p>
+          {{ site_settings.about_team_text|default:"Nos ingénieurs et techniciens cumulent des décennies d'expérience pratique dans la mécanique des fluides, la ventilation de confort, le désenfumage d'urgence et l'électrotechnique industrielle. Que ce soit pour équiper un nouvel atelier agroalimentaire, désenfumer un centre commercial ou sécuriser les départs de puissance d'un site pétrochimique, FAN SAN Industrie vous apporte des solutions éprouvées, pérennes et conformes aux réglementations les plus strictes." }}
+        </p>
+        <div style="margin-top:2rem">
+          <a href="{% url 'core:contact' %}" class="btn btn-primary">
+            <span>Parler à un Ingénieur Commercial</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Bandeau d'Appel à l'Action -->
+<div class="cta-band">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="cta-copy">
+        <h2>Envie de collaborer avec FAN SAN Industrie ?</h2>
+        <p>Contactez notre service commercial pour obtenir nos catalogues détaillés ou planifier une visite d'usine.</p>
+      </div>
+      <a href="{% url 'core:contact' %}" class="btn btn-primary">
+        <span>Nous Contacter</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} — SARL FAN SAN Industrie{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <nav class="crumbs">
+      <a href="{% url 'core:home' %}">Accueil</a>
+      <span>/</span>
+      <a href="{% url 'catalog:category_list' %}">Catalogue</a>
+      <span>/</span>
+      <span class="current">{{ category.name }}</span>
+    </nav>
+
+    <div class="category-detail-wrap">
+      <!-- Sidebar Catégories -->
+      <aside style="background:var(--white);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;position:sticky;top:100px;box-shadow:var(--shadow-sm)" class="cat-sidebar">
+        <div style="padding:14px 16px;background:var(--paper);border-bottom:1px solid var(--line);font-size:0.75rem;font-weight:700;color:var(--steel);text-transform:uppercase;letter-spacing:0.04em">
+          Familles du Catalogue
+        </div>
+        <div style="display:flex;flex-direction:column">
+          {% for cat in categories %}
+          <a href="{{ cat.get_absolute_url }}" style="padding:12px 16px;font-size:0.9rem;font-weight:600;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;color:{% if cat.pk == category.pk %}var(--orange);background:var(--orange-soft);border-left:3px solid var(--orange){% else %}var(--ink-soft){% endif %}">
+            <span>{{ cat.name }}</span>
+            <span class="product-specs-count">({{ cat.active_products_count }})</span>
+          </a>
+          {% endfor %}
+        </div>
+      </aside>
+
+      <!-- Zone Produits de la Catégorie -->
+      <div>
+        <div style="margin-bottom:2.2rem">
+          <span class="section-tag">{{ category.name|upper }}</span>
+          <h1>{{ category.name }}</h1>
+          <p class="lede">{{ category.short_description|default:category.description }}</p>
+        </div>
+
+        {% if page_obj.object_list %}
+        <div class="products-grid">
+          {% for product in page_obj %}
+          <a href="{{ product.get_absolute_url }}" class="product-card">
+            <div class="product-card-media">
+              {% if product.cover_image %}
+                <img src="{{ product.cover_image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async">
+              {% else %}
+                <span class="placeholder">Visuel disponible</span>
+              {% endif %}
+            </div>
+
+            <div class="product-card-body">
+              <h3>{{ product.name }}</h3>
+              {% if product.short_description %}
+                <p>{{ product.short_description }}</p>
+              {% else %}
+                <p style="color:var(--steel-light);font-size:0.85rem">Fiche technique en attente</p>
+              {% endif %}
+
+              <div class="product-specs-preview">
+                {% if product.spec_list %}
+                  <span class="mono muted" style="font-size:0.75rem">{{ product.spec_list|length }} caractéristiques</span>
+                {% else %}
+                  <span class="mono muted" style="font-size:0.75rem">Gamme officielle</span>
+                {% endif %}
+                <span class="product-card-action">
+                  <span>Fiche complète</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div style="display:flex;gap:6px;margin-top:2.5rem;font-family:var(--font-mono);font-size:0.86rem;flex-wrap:wrap;align-items:center">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" style="padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--white)">&larr;</a>
+          {% endif %}
+          {% for p in elided_pages %}
+            {% if p == page_obj.paginator.ELLIPSIS %}
+              <span style="padding:8px 10px;color:var(--steel-light)">{{ p }}</span>
+            {% elif p == page_obj.number %}
+              <span style="padding:8px 14px;background:var(--orange);color:var(--white);border-radius:4px;font-weight:700">{{ p }}</span>
+            {% else %}
+              <a href="?page={{ p }}" style="padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--white)">{{ p }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" style="padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--white)">&rarr;</a>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div style="border:1px dashed var(--line);padding:3rem 2rem;text-align:center;color:var(--steel);border-radius:var(--radius-md)">
+          Aucun produit publié pour le moment dans cette catégorie.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+@media (max-width: 900px) {
+  .category-detail-wrap { grid-template-columns: 1fr !important; }
+  .cat-sidebar { position: static !important; }
+}
+</style>
+{% endblock %}

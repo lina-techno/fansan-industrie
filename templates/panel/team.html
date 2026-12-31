@@ -1,0 +1,308 @@
+{% extends "panel/base.html" %}
+{% block title %}Comptes & Permissions — Direction FAN SAN{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+  <div>
+    <p class="kicker">SÉCURITÉ &amp; GOUVERNANCE DES ACCÈS</p>
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:4px">Comptes &amp; Équipe ({{ stats.total }})</h1>
+    <p class="muted" style="margin:0;font-size:0.94rem">
+      Créez des comptes administrateurs ou collaborateurs, gérez leurs rôles et réinitialisez leurs accès à tout moment.
+    </p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a href="https://velora.octenium.net:2083/" target="_blank" rel="noopener" class="btn ghost small">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+      <span>cPanel (2083)</span>
+    </a>
+    <a href="https://velora.octenium.net:2096/" target="_blank" rel="noopener" class="btn ghost small">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+      <span>Webmail (2096)</span>
+    </a>
+  </div>
+</div>
+
+<!-- 4 Cartes KPI Équipe -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(185px, 1fr));gap:14px;margin-bottom:26px">
+  <div class="kpi-card ink">
+    <span class="mono muted" style="font-size:0.74rem;font-weight:700">TOTAL UTILISATEURS</span>
+    <div style="font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin-top:4px">{{ stats.total }}</div>
+  </div>
+  <div class="kpi-card orange">
+    <span class="mono muted" style="font-size:0.74rem;font-weight:700">SUPER ADMINISTRATEURS</span>
+    <div style="font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin-top:4px;color:var(--orange)">{{ stats.superadmins }}</div>
+  </div>
+  <div class="kpi-card blue">
+    <span class="mono muted" style="font-size:0.74rem;font-weight:700">DIRECTION / STAFF</span>
+    <div style="font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin-top:4px;color:var(--blue)">{{ stats.staff }}</div>
+  </div>
+  <div class="kpi-card emerald">
+    <span class="mono muted" style="font-size:0.74rem;font-weight:700">COMPTES ACTIFS</span>
+    <div style="font-family:var(--font-display);font-size:1.75rem;font-weight:800;margin-top:4px;color:var(--emerald)">{{ stats.active }}</div>
+  </div>
+</div>
+
+<!-- Création d'un Nouveau Compte Administrateur -->
+<div class="panel-card panel-card-accent" style="margin-bottom:28px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+    <div style="width:34px;height:34px;border-radius:8px;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </div>
+    <h2 style="font-size:1.2rem;margin:0">Créer un Nouveau Compte Administrateur / Collaborateur</h2>
+  </div>
+
+  <form method="post" class="stack" style="gap:16px">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create_account">
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px">
+      <div class="field">
+        <label>Identifiant de connexion *</label>
+        <input type="text" name="username" required placeholder="Ex : responsable.catalogue" class="mono">
+      </div>
+      <div class="field">
+        <label>Mot de passe défini *</label>
+        <input type="text" name="password" required placeholder="Ex : FanSan2026!" class="mono">
+      </div>
+      <div class="field">
+        <label>Adresse E-mail</label>
+        <input type="email" name="email" placeholder="contact@fansan-industrie.com">
+      </div>
+      <div class="field">
+        <label>Rôle &amp; Niveau d'Accès *</label>
+        <select name="role" style="font-weight:700">
+          <option value="staff">Administrateur Délégué (Staff)</option>
+          <option value="superadmin">Super Administrateur</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px">
+      <div class="field">
+        <label>Prénom</label>
+        <input type="text" name="first_name" placeholder="Prénom">
+      </div>
+      <div class="field">
+        <label>Nom de famille</label>
+        <input type="text" name="last_name" placeholder="Nom">
+      </div>
+    </div>
+
+    <!-- Permissions d'accès aux pages (Checkboxes) -->
+    <div style="margin-top:4px;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div>
+          <strong style="font-size:0.95rem;color:var(--ink);display:block">Permissions &amp; Pages Autorisées</strong>
+          <span class="muted" style="font-size:0.82rem">Cochez les rubriques auxquelles ce compte aura accès dans la barre latérale.</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn ghost small" onclick="toggleAllPerms('create', true)">Tout cocher</button>
+          <button type="button" class="btn ghost small" onclick="toggleAllPerms('create', false)">Tout décocher</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:10px">
+        {% for p in permissions_schema %}
+        <label style="display:flex;align-items:flex-start;gap:9px;padding:8px 10px;background:var(--white);border:1px solid var(--line);border-radius:6px;cursor:pointer">
+          <input type="checkbox" name="perm_{{ p.code }}" id="create_perm_{{ p.code }}" {% if p.code != 'team' and p.code != 'settings' %}checked{% endif %} style="margin-top:3px;accent-color:var(--orange)">
+          <div>
+            <div style="font-weight:700;font-size:0.86rem;color:var(--ink)">{{ p.label }}</div>
+            <div class="muted" style="font-size:0.74rem">{{ p.desc }}</div>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end">
+      <button type="submit" class="btn accent">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>Créer le Compte Administrateur</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Liste des Comptes Actifs -->
+<div style="display:flex;flex-direction:column;gap:14px">
+  {% for u in users %}
+  <div class="panel-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="width:48px;height:48px;border-radius:8px;background:{% if u.is_superuser %}var(--orange){% else %}var(--ink){% endif %};color:var(--white);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:1.1rem">
+        {{ u.first_name|default:u.username|slice:":2"|upper }}
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:1.05rem;color:var(--ink)">{{ u.get_full_name|default:u.username }}</strong>
+          <span class="mono muted" style="font-size:0.8rem">(@{{ u.username }})</span>
+          {% if u.is_superuser %}
+            <span class="tag orange">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span>Super Administrateur</span>
+            </span>
+          {% else %}
+            <span class="tag blue">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Direction / Staff</span>
+            </span>
+          {% endif %}
+          {% if u == request.user %}
+            <span class="tag ok">Votre session actuelle</span>
+          {% endif %}
+        </div>
+        <div class="mono muted" style="font-size:0.78rem;margin-top:3px">
+          {{ u.email|default:"Aucun e-mail renseigné" }} &bull; Créé le {{ u.date_joined|date:"d/m/Y" }}
+        </div>
+        <!-- Badges d'accès personnalisés -->
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">
+          {% if u.is_superuser %}
+            <span class="tag orange" style="font-size:0.73rem;padding:3px 8px">Accès Total (Superadmin)</span>
+          {% else %}
+            {% for p in permissions_schema %}
+              {% if p.code in u.access.allowed_pages %}
+                <span class="tag" style="font-size:0.71rem;padding:2px 7px;background:var(--paper);border:1px solid var(--line)">{{ p.label }}</span>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" class="btn ghost small" onclick="openUserModal('{{ u.id }}', '{{ u.username|escapejs }}', '{{ u.first_name|escapejs }}', '{{ u.last_name|escapejs }}', '{{ u.email|escapejs }}', '{% if u.is_superuser %}superadmin{% else %}staff{% endif %}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        <span>Modifier / Accès</span>
+      </button>
+      {% if u != request.user %}
+      <form method="post" style="margin:0" onsubmit="return confirm('Supprimer définitivement le compte « {{ u.username|escapejs }} » ?');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_account">
+        <input type="hidden" name="user_id" value="{{ u.id }}">
+        <button type="submit" class="btn danger small">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          <span>Supprimer</span>
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Modal Modification Compte -->
+<div id="user-modal" style="display:none;position:fixed;inset:0;background:rgba(31,34,38,0.68);z-index:999;backdrop-filter:blur(4px);padding:16px;align-items:center;justify-content:center;overflow-y:auto">
+  <div class="panel-card panel-card-accent" style="max-width:540px;width:100%;margin:auto;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--orange)"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        <h3 id="modal-u-title" style="font-size:1.2rem;margin:0">Modifier le Compte</h3>
+      </div>
+      <button type="button" onclick="document.getElementById('user-modal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer">&times;</button>
+    </div>
+    <form method="post" class="stack" style="gap:14px">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_account">
+      <input type="hidden" id="edit-u-id" name="user_id" value="">
+      <input type="hidden" name="is_active" value="on">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:14px">
+        <div class="field">
+          <label>Prénom</label>
+          <input type="text" id="edit-u-first" name="first_name">
+        </div>
+        <div class="field">
+          <label>Nom</label>
+          <input type="text" id="edit-u-last" name="last_name">
+        </div>
+      </div>
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" id="edit-u-email" name="email">
+      </div>
+      <div class="field">
+        <label>Rôle</label>
+        <select id="edit-u-role" name="role" onchange="handleRoleChange(this.value)">
+          <option value="staff">Administrateur Délégué (Staff)</option>
+          <option value="superadmin">Super Administrateur</option>
+        </select>
+      </div>
+
+      <!-- Permissions Granulaires dans le Modal -->
+      <div id="modal-perms-wrapper" style="margin-top:6px;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div>
+            <strong style="font-size:0.92rem;color:var(--ink);display:block">Pages &amp; Sections Autorisées</strong>
+            <span class="muted" style="font-size:0.78rem">Activez ou désactivez l'accès aux rubriques.</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn ghost small" onclick="toggleAllPerms('edit', true)">Tout cocher</button>
+            <button type="button" class="btn ghost small" onclick="toggleAllPerms('edit', false)">Tout décocher</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(185px, 1fr));gap:8px;max-height:190px;overflow-y:auto;padding-right:4px">
+          {% for p in permissions_schema %}
+          <label style="display:flex;align-items:flex-start;gap:8px;padding:6px 8px;background:var(--white);border:1px solid var(--line);border-radius:6px;cursor:pointer">
+            <input type="checkbox" name="perm_{{ p.code }}" id="edit_perm_{{ p.code }}" style="margin-top:2px;accent-color:var(--orange)">
+            <div>
+              <div style="font-weight:700;font-size:0.83rem;color:var(--ink)">{{ p.label }}</div>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Nouveau mot de passe (laisser vide pour conserver l'actuel)</label>
+        <input type="text" name="new_password" placeholder="NouveauMotDePasse..." class="mono">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid var(--line)">
+        <button type="button" onclick="document.getElementById('user-modal').style.display='none'" class="btn ghost">Annuler</button>
+        <button type="submit" class="btn accent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Enregistrer</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const userPerms = {{ user_perms_json|safe }};
+const permCodes = [{% for p in permissions_schema %}'{{ p.code }}',{% endfor %}];
+
+function openUserModal(id, username, first, last, email, role) {
+  document.getElementById('modal-u-title').textContent = 'Compte : ' + username;
+  document.getElementById('edit-u-id').value = id;
+  document.getElementById('edit-u-first').value = first;
+  document.getElementById('edit-u-last').value = last;
+  document.getElementById('edit-u-email').value = email;
+  document.getElementById('edit-u-role').value = role;
+
+  const perms = userPerms[id] || {};
+  permCodes.forEach(code => {
+    const el = document.getElementById('edit_perm_' + code);
+    if (el) {
+      el.checked = (role === 'superadmin') || Boolean(perms[code]);
+    }
+  });
+
+  handleRoleChange(role);
+  document.getElementById('user-modal').style.display = 'flex';
+}
+
+function handleRoleChange(role) {
+  const isSuper = (role === 'superadmin');
+  permCodes.forEach(code => {
+    const el = document.getElementById('edit_perm_' + code);
+    if (el && isSuper) {
+      el.checked = true;
+    }
+  });
+}
+
+function toggleAllPerms(prefix, state) {
+  permCodes.forEach(code => {
+    const el = document.getElementById(prefix + '_perm_' + code);
+    if (el) el.checked = state;
+  });
+}
+</script>
+{% endblock %}

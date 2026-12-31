@@ -1,0 +1,317 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion Direction — FAN SAN Industrie</title>
+  <link rel="icon" href="{% static 'img/placeholder.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --orange: #F47421;
+      --orange-dark: #C85A10;
+      --white: #FFFFFF;
+      --paper: #FAF9F7;
+      --ink: #1F2226;
+      --ink-soft: #2C2F35;
+      --steel: #5B6067;
+      --steel-light: #8A8F97;
+      --line: #E3E0DA;
+      --font-display: "Archivo", sans-serif;
+      --font-body: "Inter", sans-serif;
+      --font-mono: "IBM Plex Mono", monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+      .login-showcase { display: none !important; }
+    }
+    .login-showcase {
+      background: var(--ink);
+      color: var(--white);
+      padding: clamp(3rem, 6vw, 5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 4px solid var(--orange);
+      position: relative;
+      overflow: hidden;
+    }
+    .login-showcase::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 15% 85%, rgba(244, 116, 33, 0.22), transparent 55%);
+      pointer-events: none;
+    }
+    .showcase-top, .showcase-body, .showcase-bottom { position: relative; z-index: 2; }
+    .showcase-top img { height: 38px; filter: brightness(0) invert(1); }
+    .showcase-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--orange);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 14px;
+    }
+    .showcase-body h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.08;
+      margin-bottom: 18px;
+    }
+    .showcase-body p {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 1.02rem;
+      line-height: 1.6;
+      max-width: 48ch;
+    }
+    .showcase-pillars {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .pillar {
+      border-top: 2px solid var(--orange);
+      padding-top: 10px;
+    }
+    .pillar strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+    }
+    .pillar span {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .showcase-bottom {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.45);
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 18px;
+    }
+
+    .login-pane {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.5rem;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--orange);
+      border-radius: 10px;
+      padding: 2.5rem 2.25rem;
+      box-shadow: 0 18px 40px rgba(31, 34, 38, 0.08);
+    }
+    .card-header {
+      margin-bottom: 1.8rem;
+    }
+    .card-header img {
+      height: 34px;
+      margin-bottom: 1.2rem;
+    }
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .card-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .card-header p {
+      font-size: 0.88rem;
+      color: var(--steel);
+      margin-top: 4px;
+    }
+    .error-alert {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-left: 4px solid #DC2626;
+      color: #991B1B;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      border: 1px solid #C8C4BC;
+      border-radius: 7px;
+      color: var(--ink);
+      background: var(--white);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(244, 116, 33, 0.16);
+    }
+    .btn-login {
+      width: 100%;
+      background: var(--orange);
+      color: var(--white);
+      border: none;
+      border-radius: 7px;
+      padding: 13px 20px;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.15s ease, transform 0.15s ease;
+      box-shadow: 0 4px 14px rgba(244, 116, 33, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-login:hover {
+      background: var(--orange-dark);
+      transform: translateY(-1px);
+    }
+    .card-footer {
+      margin-top: 1.8rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--steel);
+    }
+    .card-footer a {
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .card-footer a:hover { color: var(--orange); }
+  </style>
+</head>
+<body>
+
+  <section class="login-showcase">
+    <div class="showcase-top">
+      <img src="{% static 'img/placeholder.svg' %}" alt="FAN SAN Industrie">
+    </div>
+    <div class="showcase-body">
+      <span class="showcase-eyebrow">CENTRE DE PILOTAGE INDUSTRIEL</span>
+      <h1>Direction &amp; Administration FAN SAN Industrie.</h1>
+      <p>
+        Gérez en temps réel votre catalogue d'extracteurs d'air, turbines de ventilation,
+        appareillages électriques Makel, partenaires distributeurs et demandes de devis.
+      </p>
+      <div class="showcase-pillars">
+        <div class="pillar">
+          <strong>01 — Catalogue &amp; Fiches</strong>
+          <span>Produits, spécifications techniques, photos &amp; marques.</span>
+        </div>
+        <div class="pillar">
+          <strong>02 — Réseau &amp; Devis</strong>
+          <span>Partenaires agréés, demandes clients &amp; paramètres.</span>
+        </div>
+      </div>
+    </div>
+    <div class="showcase-bottom">
+      <span>SARL FAN SAN INDUSTRIE</span>
+      <span>panel.fansan-industrie.com</span>
+    </div>
+  </section>
+
+  <main class="login-pane">
+    <div class="login-card">
+      <div class="card-header">
+        <img src="{% static 'img/placeholder.svg' %}" alt="FAN SAN Industrie">
+        <span class="card-tag">AUTHENTIFICATION SÉCURISÉE</span>
+        <h2>Connexion au Panel</h2>
+        <p>Identifiez-vous avec votre compte administrateur FAN SAN.</p>
+      </div>
+
+      {% if error %}
+      <div class="error-alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'panel_login' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+
+        <div class="form-group">
+          <label for="id_username">Identifiant ou E-mail Administrateur</label>
+          <input type="text" id="id_username" name="username" placeholder="admin" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="id_password">Mot de passe</label>
+          <input type="password" id="id_password" name="password" placeholder="••••••••••••" required>
+        </div>
+
+        <button type="submit" class="btn-login">
+          <span>Connexion à l'Espace Direction</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </form>
+
+      <div class="card-footer">
+        <a href="https://fansan-industrie.com/">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span>Site Public</span>
+        </a>
+        <a href="https://backend.fansan-industrie.com/">
+          <span>Backend Monitor</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

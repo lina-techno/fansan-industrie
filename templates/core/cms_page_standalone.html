@@ -1,0 +1,28 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page.title }} — {{ site_settings.company_name }}</title>
+  {% if page.meta_description %}
+  <meta name="description" content="{{ page.meta_description }}">
+  {% endif %}
+  <link rel="icon" href="{% static 'img/placeholder.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    {{ page.css_content|safe }}
+  </style>
+</head>
+<body>
+  {% if not page.is_published %}
+  <div style="background:#F59E0B;color:#111;padding:8px 16px;text-align:center;font-size:0.85rem;font-weight:700;position:sticky;top:0;z-index:9999">
+    MODE PRÉVISUALISATION BROUILLON — Cette page n'est pas encore publiée au grand public.
+  </div>
+  {% endif %}
+  {{ page.html_content|safe }}
+</body>
+</html>
+
