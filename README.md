@@ -1,8 +1,13 @@
 # FAN SAN Industrie — Catalogue industriel
 
-**Site officiel : [fansan-industrie.com](https://fansan-industrie.com)**
+## Accès aux deux versions
 
-**[Voir la démonstration Vercel](https://fansan-industrie-lina-a760.vercel.app)**
+| Version | Lien | Description |
+|---|---|---|
+| **Production client — site officiel** | [fansan-industrie.com](https://fansan-industrie.com) | Site commercial d'origine, sur l'hébergement du client. |
+| **Démonstration portfolio — Vercel** | [fansan-industrie-lina-a760.vercel.app](https://fansan-industrie-lina-a760.vercel.app) | Vitrine indépendante, sans données client ni fonctions transactionnelles. |
+
+> La version Vercel ne remplace pas le site officiel ; aucun changement DNS n'a été effectué.
 
 ## Présentation
 
