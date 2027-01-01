@@ -1,13 +1,12 @@
 # FAN SAN Industrie — Catalogue industriel
 
-## Accès aux deux versions
+## Site officiel
 
 | Version | Lien | Description |
 |---|---|---|
 | **Production client — site officiel** | [fansan-industrie.com](https://fansan-industrie.com) | Site commercial d'origine, sur l'hébergement du client. |
-| **Démonstration portfolio — Vercel** | [fansan-industrie-lina-a760.vercel.app](https://fansan-industrie-lina-a760.vercel.app) | Vitrine indépendante, sans données client ni fonctions transactionnelles. |
 
-> La version Vercel ne remplace pas le site officiel ; aucun changement DNS n'a été effectué.
+Le domaine officiel reste sur l’hébergement du client.
 
 ## Présentation
 
@@ -37,7 +36,7 @@ python manage.py runserver
 
 ## Déploiement
 
-Le domaine officiel reste sur son hébergement actuel. La démonstration Vercel ne le remplace pas.
+Le domaine officiel reste sur son hébergement actuel. 
 
 Le déploiement Django complet nécessite une base durable, un SECRET_KEY fourni via l’environnement, un stockage médias et une configuration de production. Le fichier SQLite d’origine et les rapports opérationnels sont exclus. Les images de catalogue d’origine ne sont pas incluses dans cette version publique.
 
